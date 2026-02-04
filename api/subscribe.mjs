@@ -2,6 +2,15 @@
 // Endpoint: POST /api/subscribe
 
 export async function handler(event, context) {
+    const EMAIL_ALERTS_DISABLED = true;
+
+    if (EMAIL_ALERTS_DISABLED) {
+        return {
+            statusCode: 410,
+            body: JSON.stringify({ error: 'Email alerts are disabled' })
+        };
+    }
+
     if (event.httpMethod !== 'POST') {
         return {
             statusCode: 405,

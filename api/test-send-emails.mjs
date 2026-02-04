@@ -2,6 +2,15 @@
 // Endpoint: POST /api/test-send-emails
 
 export async function handler(event, context) {
+    const EMAIL_ALERTS_DISABLED = true;
+
+    if (EMAIL_ALERTS_DISABLED) {
+        return {
+            statusCode: 410,
+            body: JSON.stringify({ error: 'Email alerts are disabled' })
+        };
+    }
+
     const BUTTONDOWN_API_KEY = process.env.BUTTDOWN_API;
 
     if (!BUTTONDOWN_API_KEY) {

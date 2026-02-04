@@ -4,8 +4,16 @@
 
 const PRICE_CHANGE_THRESHOLD = 0.15; // 15% change (increased from 10% to reduce alert volume)
 const LOOKBACK_HOURS = 1;
+const EMAIL_ALERTS_DISABLED = true;
 
 export async function handler(event, context) {
+    if (EMAIL_ALERTS_DISABLED) {
+        return {
+            statusCode: 410,
+            body: JSON.stringify({ error: 'Email alerts are disabled' })
+        };
+    }
+
     if (event.httpMethod !== 'POST') {
         return {
             statusCode: 405,

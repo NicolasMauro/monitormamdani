@@ -1,11 +1,13 @@
 // Monitor Mamdani - Live Feed Application
 // Virlo Trends + Comet + Firecrawl - Monitoring Zohran Mamdani
 
-const POLL_INTERVAL = 60000; // 60 seconds
-const NEWS_POLL_INTERVAL = 3600000; // 1 hour for Firecrawl news (save credits)
-const VIRLO_POLL_INTERVAL = 86400000; // 24 hours for Virlo API (save credits)
-const NYC_OPEN_DATA_POLL_INTERVAL = 3600000; // 1 hour for NYC Open Data (free API, but no need for frequent updates)
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const POLL_INTERVAL = WEEK_MS; // weekly
+const NEWS_POLL_INTERVAL = WEEK_MS; // weekly (save credits)
+const VIRLO_POLL_INTERVAL = WEEK_MS; // weekly (save credits)
+const NYC_OPEN_DATA_POLL_INTERVAL = WEEK_MS; // weekly
 const MAX_ITEMS = 50;
+const EMAIL_ALERTS_DISABLED = true;
 
 let pollTimer = null;
 let isFirstLoad = true;
@@ -114,8 +116,8 @@ async function fetchAllData() {
 
         if (anySuccess) {
             updateStatus('LIVE', 'success');
-            // Generate alerts after data is fetched (only on first load or every 5 minutes)
-            if (isFirstLoad || !window.lastAlertsTime || Date.now() - window.lastAlertsTime > 300000) {
+            // Generate alerts after data is fetched (only on first load or weekly)
+            if (isFirstLoad || !window.lastAlertsTime || Date.now() - window.lastAlertsTime > WEEK_MS) {
                 generateAlerts();
                 window.lastAlertsTime = Date.now();
             }
@@ -1536,6 +1538,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = document.getElementById('notifySubmitBtn');
             const success = document.getElementById('notifySuccess');
             const emailInput = notifyForm.querySelector('input[name="email"]');
+
+            if (EMAIL_ALERTS_DISABLED) {
+                alert('Email alerts are currently paused.');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Subscribe';
+                }
+                return;
+            }
 
             if (submitBtn) {
                 submitBtn.disabled = true;

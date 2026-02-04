@@ -55,7 +55,7 @@ export async function handler(event, context) {
             statusCode: 200,
             headers: {
                 'Content-Type': 'application/json',
-                'Cache-Control': 's-maxage=60, stale-while-revalidate'
+                'Cache-Control': 's-maxage=604800, stale-while-revalidate'
             },
             body: JSON.stringify(normalizedData)
         };

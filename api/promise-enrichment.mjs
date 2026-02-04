@@ -198,7 +198,7 @@ export async function handler(event, context) {
                         statusCode: 200,
                         headers: {
                             'Content-Type': 'application/json',
-                            'Cache-Control': 'public, max-age=300'
+                            'Cache-Control': 'public, max-age=604800'
                         },
                         body: JSON.stringify({
                             enrichedPromises: claudeEnriched,
@@ -216,7 +216,7 @@ export async function handler(event, context) {
             statusCode: 200,
             headers: {
                 'Content-Type': 'application/json',
-                'Cache-Control': 'public, max-age=300'
+                'Cache-Control': 'public, max-age=604800'
             },
             body: JSON.stringify({
                 enrichedPromises,

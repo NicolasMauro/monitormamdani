@@ -36,19 +36,40 @@ export async function handler(event, context) {
     const CLAUDE_API_KEY = process.env.CLAUDE_API;
     const SUPBASE_URL = process.env.SUPBASE_URL;
     const SUPABASE_KEY = process.env.SUPABASE_KEY;
-
-    if (!CLAUDE_API_KEY) {
-        return {
-            statusCode: 500,
-            body: JSON.stringify({ error: 'Claude API key not configured' })
-        };
-    }
+    const CACHE_WINDOW_MS = 24 * 60 * 60 * 1000; // 1 day
 
     try {
         const body = JSON.parse(event.body || '{}');
         const { videos, news, markets } = body;
 
-        // Check if we have valid cached data from today
+        // Site-wide daily cache: return recent alerts if available to avoid extra Claude calls
+        if (SUPBASE_URL && SUPABASE_KEY) {
+            const since = new Date(Date.now() - CACHE_WINDOW_MS).toISOString();
+            const cachedAlerts = await fetchRecentAlerts(SUPBASE_URL, SUPABASE_KEY, since, 4);
+            if (cachedAlerts.length > 0) {
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'public, max-age=86400, s-maxage=86400', // 24 hours
+                        'X-Cache-Status': 'HIT-SUPABASE'
+                    },
+                    body: JSON.stringify({
+                        alerts: cachedAlerts.map(a => ({
+                            type: a.type,
+                            title: a.title,
+                            description: a.description,
+                            url: a.url || null,
+                            source: a.source || null
+                        })),
+                        generatedAt: cachedAlerts[0].created_at || new Date().toISOString(),
+                        cached: true
+                    })
+                };
+            }
+        }
+
+        // Check if we have valid cached data from today (in-memory fallback)
         const now = new Date();
         const todayDate = now.toISOString().split('T')[0]; // YYYY-MM-DD format
         const currentInputHash = hashInput(videos, news, markets);
@@ -56,6 +77,7 @@ export async function handler(event, context) {
         const isCacheValid = dailyAlertsCache.data &&
                             dailyAlertsCache.cacheDate === todayDate &&
                             dailyAlertsCache.timestamp &&
+                            dailyAlertsCache.inputHash === currentInputHash &&
                             (now.getTime() - dailyAlertsCache.timestamp) < CACHE_DURATION_MS;
 
         if (isCacheValid) {
@@ -66,7 +88,7 @@ export async function handler(event, context) {
                 headers: {
                     'Content-Type': 'application/json',
                     'Cache-Control': 'public, max-age=86400, s-maxage=86400', // 24 hours
-                    'X-Cache-Status': 'HIT',
+                    'X-Cache-Status': 'HIT-MEM',
                     'X-Cache-Date': dailyAlertsCache.cacheDate
                 },
                 body: JSON.stringify(dailyAlertsCache.data)
@@ -75,6 +97,12 @@ export async function handler(event, context) {
 
         console.log('[CACHE MISS] Generating fresh alerts with Claude API');
 
+        if (!CLAUDE_API_KEY) {
+            return {
+                statusCode: 500,
+                body: JSON.stringify({ error: 'Claude API key not configured' })
+            };
+        }
         // Build context from all data sources
         const videoContext = (videos || []).slice(0, 5).map(v =>
             `- Video: "${v.title}" (${v.source || 'Unknown'}) - ${v.metric || 'N/A'}`
@@ -179,7 +207,8 @@ Only respond with valid JSON, no markdown or extra text.`;
 
         const responseData = {
             alerts: enrichedAlerts,
-            generatedAt: new Date().toISOString()
+            generatedAt: new Date().toISOString(),
+            cached: false
         };
 
         // Update the daily cache
@@ -225,6 +254,30 @@ Only respond with valid JSON, no markdown or extra text.`;
             statusCode: 500,
             body: JSON.stringify({ error: 'Failed to generate alerts', message: error.message })
         };
+    }
+}
+
+// Fetch recent alerts from Supabase for daily cache guard
+async function fetchRecentAlerts(supabaseUrl, supabaseKey, sinceIso, limit) {
+    try {
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/notable_alerts?created_at=gte.${sinceIso}&order=created_at.desc&limit=${limit}`,
+            {
+                headers: {
+                    'apikey': supabaseKey,
+                    'Authorization': `Bearer ${supabaseKey}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            return [];
+        }
+
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
     }
 }
 
