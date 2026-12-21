@@ -1,0 +1,20 @@
+<nav class="crumbs"><a href="/">Home</a> / <a href="/weekly">Weekly</a> / <%= date_short(@post.week_start) %>–<%= date_short(@post.week_end) %></nav>
+<article class="post">
+  <h1><%= @post.title %></h1>
+  <p class="byline">By the <a href="/about">Virlo Team</a> · Published <time datetime="<%= @post.published_at.iso8601 %>"><%= date_long(@post.published_at.to_date) %></time>
+    <% if @post.updated_at.to_date > @post.published_at.to_date %> · Updated <time datetime="<%= @post.updated_at.iso8601 %>"><%= date_long(@post.updated_at.to_date) %></time><% end %>
+    · Covers <%= date_long(@post.week_start) %> to <%= date_long(@post.week_end) %></p>
+  <div class="prose post-body"><%= markdown(@post.body_markdown) %></div>
+  <aside class="panel how">
+    <h2 class="ph">How we made this</h2>
+    <p>This recap is written from the data on this site: promise statuses and evidence, nyc.gov releases, Kalshi and Polymarket prices, NYC Open Data 311 requests, and short-form video data from the <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>. An AI model (Claude) drafts it from that data only, and links to a source not in the data are removed before it is published. <a href="/methodology">Full methodology</a>.</p>
+    <% if Array(@post.sources).any? %>
+      <details><summary><%= pluralize(@post.sources.size, "source") %></summary><ul class="small"><% @post.sources.each do |u| %><li><a href="<%= u %>" rel="noopener" target="_blank"><%= u %></a></li><% end %></ul></details>
+    <% end %>
+  </aside>
+  <nav class="pager">
+    <% if @older %><a href="/weekly/<%= @older.slug %>">← <%= date_short(@older.week_start) %> week</a><% end %>
+    <% if @newer %><a href="/weekly/<%= @newer.slug %>"><%= date_short(@newer.week_start) %> week →</a><% end %>
+  </nav>
+</article>
+<%= render "shared/signup" %>

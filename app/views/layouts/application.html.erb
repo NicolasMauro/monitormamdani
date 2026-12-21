@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= page_meta[:title] || "Monitor Mamdani" %></title>
+    <meta name="description" content="<%= page_meta[:description] %>">
+    <link rel="canonical" href="<%= page_meta[:canonical] || "#{SITE_URL}#{request.path}" %>">
+    <meta property="og:site_name" content="Monitor Mamdani">
+    <meta property="og:type" content="<%= page_meta[:type] || "website" %>">
+    <meta property="og:title" content="<%= page_meta[:title] %>">
+    <meta property="og:description" content="<%= page_meta[:description] %>">
+    <meta property="og:url" content="<%= page_meta[:canonical] || "#{SITE_URL}#{request.path}" %>">
+    <meta property="og:image" content="<%= SITE_URL %>/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" type="application/rss+xml" title="Monitor Mamdani Weekly" href="/feed.xml">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag :app %>
+    <% Array(page_meta[:json_ld]).each do |obj| %>
+      <script type="application/ld+json"><%= raw obj.to_json.gsub("</", "<\\/") %></script>
+    <% end %>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="<%= ENV.fetch("UMAMI_WEBSITE_ID", "3c9accf0-a99c-491d-aa47-e7952b559680") %>"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href="/"><span class="amber">MONITOR</span>MAMDANI<span class="cursor">_</span></a>
+        <nav class="nav" aria-label="Main">
+          <a href="/promises" class="<%= "on" if request.path.start_with?("/promises") %>">Promises</a>
+          <a href="/weekly" class="<%= "on" if request.path.start_with?("/weekly") %>">Weekly</a>
+          <a href="/city-hall" class="<%= "on" if request.path == "/city-hall" %>">City Hall</a>
+          <a href="/markets" class="<%= "on" if request.path == "/markets" %>">Markets</a>
+          <a href="/311" class="<%= "on" if request.path == "/311" %>">311</a>
+          <a href="/social" class="<%= "on" if request.path == "/social" %>">Social</a>
+        </nav>
+      </div>
+    </header>
+
+    <% if notice || alert %>
+      <div class="wrap"><p class="flash <%= alert ? "flash-bad" : "" %>"><%= notice || alert %></p></div>
+    <% end %>
+
+    <main class="wrap">
+      <%= yield %>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-grid">
+        <div>
+          <p class="brand-sm"><span class="amber">MONITOR</span>MAMDANI</p>
+          <p class="muted">A nonpartisan tracker of Mayor Zohran Mamdani's campaign promises. Not affiliated with the Mayor's Office or any campaign.</p>
+        </div>
+        <div>
+          <p class="label">Built by</p>
+          <p><a href="<%= VIRLO_URL %>">The Virlo Team</a>. Virlo is short-form video intelligence for TikTok, Reels and Shorts. Social data comes from the <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>. <a href="<%= CASE_STUDY_URL %>">How we built this</a>.</p>
+        </div>
+        <div>
+          <p class="label">Site</p>
+          <p><a href="/methodology">Methodology</a> · <a href="/about">About</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

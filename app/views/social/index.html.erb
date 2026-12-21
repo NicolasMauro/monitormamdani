@@ -1,0 +1,44 @@
+<nav class="crumbs"><a href="/">Home</a> / Social</nav>
+<h1>Mamdani on TikTok, Reels and Shorts</h1>
+<p class="lede">What people watched about the mayor this week on short-form video. A <a href="<%= VIRLO_DEV_URL %>/docs/agents">Virlo Content Research Agent</a> collects new videos about the Mamdani administration when there is enough new on-topic content, and labels each video's topic with AI. Paid posts are left out.</p>
+<% if (s = @snap&.data) && s["week"] %>
+  <div class="grid-3">
+    <section class="panel"><p class="label">Views on top videos, 7 days</p><p class="stat"><%= compact_number(s.dig("week", "views")) %></p></section>
+    <section class="panel"><p class="label">New videos found, 7 days</p><p class="stat"><%= number_with_delimiter(s.dig("week", "videos")) %></p></section>
+    <section class="panel"><p class="label">Videos in the archive</p><p class="stat"><%= number_with_delimiter(s.dig("agent", "counts", "videos")) %></p></section>
+  </div>
+
+  <% if s.dig("agent", "analysis_summary").present? %>
+    <section class="panel"><h2 class="ph">The takeaway</h2><p class="prose"><%= s.dig("agent", "analysis_summary") %></p></section>
+  <% end %>
+
+  <section class="panel">
+    <h2 class="ph">Most-watched videos this week</h2>
+    <div class="vids">
+      <% Array(s.dig("week", "top_videos")).each do |v| %>
+        <a class="vid" href="<%= v["url"] %>" rel="noopener" target="_blank">
+          <% if v["thumbnail"] %><img src="<%= v["thumbnail"] %>" alt="" loading="lazy" width="160" height="284"><% end %>
+          <span class="vid-meta"><strong><%= compact_number(v["views"]) %> views</strong> · <%= v["platform"] %><br>@<%= v["creator"] %><br><span class="muted small"><%= v["topic"] || v["caption"].to_s.truncate(70) %></span></span>
+        </a>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <% if Array(s.dig("week", "topics")).any? %>
+      <section class="panel"><h2 class="ph">Topics this week</h2>
+        <ol class="mini"><% s.dig("week", "topics").each do |t, n| %><li><%= t %> <span class="muted"><%= n %> videos</span></li><% end %></ol></section>
+    <% end %>
+    <% if Array(s["official_accounts"]).any? %>
+      <section class="panel"><h2 class="ph">The mayor's own accounts</h2>
+        <table class="tbl"><tbody>
+          <% s["official_accounts"].each do |a| %>
+            <tr><td><a href="<%= a["profile_url"] %>" rel="noopener" target="_blank"><%= a["platform"] %> @<%= a["platform_handle"] %></a></td><td class="num"><%= compact_number(a["latest_followers"]) %> followers</td></tr>
+          <% end %>
+        </tbody></table></section>
+    <% end %>
+  </div>
+  <p class="muted small">Data: <a href="<%= VIRLO_URL %>">Virlo</a>, short-form video intelligence. Snapshot of <%= date_long(@snap.taken_on) %>.</p>
+<% else %>
+  <p class="muted">The first short-form video snapshot loads soon.</p>
+<% end %>

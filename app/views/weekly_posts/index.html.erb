@@ -1,0 +1,11 @@
+<nav class="crumbs"><a href="/">Home</a> / Weekly</nav>
+<h1>Mamdani Tracker Weekly</h1>
+<p class="lede">Every Monday: what changed on the mayor's promises the week before, what City Hall announced, how the markets moved, what New Yorkers reported to 311 and what people watched. Written from this site's data, every fact linked to its source. <a href="/feed.xml">RSS</a>.</p>
+<ul class="posts">
+  <% @posts.each do |p| %>
+    <li><time datetime="<%= p.published_at.to_date.iso8601 %>"><%= date_long(p.week_start) %>–<%= date_short(p.week_end) %></time>
+        <a class="big-link" href="/weekly/<%= p.slug %>"><%= p.title %></a><p class="muted"><%= p.description %></p></li>
+  <% end %>
+  <% if @posts.empty? %><li class="muted">The first weekly recap publishes on Monday.</li><% end %>
+</ul>
+<%= render "shared/signup" %>

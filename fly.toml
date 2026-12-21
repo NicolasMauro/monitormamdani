@@ -1,0 +1,39 @@
+app = "monitormamdani"
+primary_region = "iad"
+# 512mb leaves ~130mb free after boot; without swap a data job ran the machine out of memory (2026-12-21).
+swap_size_mb = 512
+
+[build]
+
+[env]
+  RAILS_ENV = "production"
+  RAILS_LOG_TO_STDOUT = "true"
+  # Solid Queue runs inside Puma: one machine serves pages and runs the
+  # scheduled jobs in config/recurring.yml.
+  SOLID_QUEUE_IN_PUMA = "1"
+  SITE_URL = "https://monitormamdani.com"
+  HTTP_PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stay awake: the recurring jobs need a running machine.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  interval = "15s"
+  timeout = "2s"
+  grace_period = "20s"
+  method = "GET"
+  path = "/up"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[[mounts]]
+  source = "mm_storage"
+  destination = "/rails/storage"

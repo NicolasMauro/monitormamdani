@@ -1,0 +1,40 @@
+<nav class="crumbs"><a href="/">Home</a> / Methodology</nav>
+<article class="prose doc">
+  <h1>How Monitor Mamdani tracks promises</h1>
+  <p class="byline">By the <a href="/about">Virlo Team</a> · Last reviewed <%= date_long(Date.new(2026, 12, 21)) %></p>
+
+  <h2>What we track</h2>
+  <p>We track the concrete, checkable promises Zohran Mamdani made in his 2025 campaign for mayor of New York City. We took the list from his campaign platform, his speeches and interviews, and news reporting on his promises. Each promise page shows what he promised and links to where he said it. Slogans that nobody can check are not on the list.</p>
+
+  <h2 id="statuses">What each status means</h2>
+  <dl class="defs">
+    <% Pledge::STATUSES.each do |key, s| %><dt><%= status_badge(key) %></dt><dd><%= s[:note] %></dd><% end %>
+  </dl>
+  <p>Many promises need a state law from Albany or a vote of the Rent Guidelines Board. We rate what the mayor and his administration did, and we say when the blocker sits outside City Hall.</p>
+
+  <h2>How a status changes</h2>
+  <ol>
+    <li>Every 3 hours we read the Mayor's Office releases, transcripts and executive orders on nyc.gov and match them to promises.</li>
+    <li>Every morning we check the promises with new City Hall activity, plus the promises we checked least recently. Each promise gets a full check at least every week.</li>
+    <li>A check searches the web for new, concrete actions: laws, budgets, executive orders, launches, court rulings. Primary sources come first: nyc.gov, the City Council, the state legislature, the MTA, the Comptroller and the Independent Budget Office. Established news outlets fill the gaps. We do not use advocacy sites, social media posts or other trackers as evidence.</li>
+    <li>An AI model, Claude by Anthropic, reads what the search found and proposes the status and any new dated evidence. Our code then keeps only evidence that cites a page the search actually read. A status cannot change without cited evidence.</li>
+    <li>Every change is kept on the promise page with its date, the old and new status and the source. Nothing is deleted.</li>
+  </ol>
+
+  <h2>Other data on the site</h2>
+  <ul>
+    <li><strong>City Hall:</strong> the nyc.gov sitemap of the Mayor's Office, read every 3 hours.</li>
+    <li><strong>Prediction markets:</strong> public prices from the <a href="https://docs.kalshi.com" rel="noopener">Kalshi</a> and <a href="https://docs.polymarket.com" rel="noopener">Polymarket</a> APIs, saved every hour. A price is what traders expect, not a fact and not our forecast.</li>
+    <li><strong>311:</strong> the <a href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2010-to-Present/erm2-nwe9" rel="noopener">311 Service Requests</a> dataset on NYC Open Data, read daily. The newest day is often incomplete.</li>
+    <li><strong>Short-form video:</strong> a recurring Content Research Agent on the <a href="<%= VIRLO_DEV_URL %>/docs/agents">Virlo API</a> collects TikTok, Instagram Reels and YouTube Shorts videos about the Mamdani administration, and Virlo tracking follows the mayor's own accounts. Paid posts are left out of rankings.</li>
+  </ul>
+
+  <h2>The weekly recap</h2>
+  <p>Every Monday at 9 AM New York time we publish a recap of the week before. Claude drafts it from the site's own data and nothing else. Before it goes live, our code removes any link to a page that is not in that data. Each recap carries its publish date, the week it covers and its list of sources.</p>
+
+  <h2>Independence</h2>
+  <p>Monitor Mamdani is nonpartisan. It is not affiliated with Mayor Mamdani, his administration, any campaign, party, or prediction market. The <a href="/about">Virlo Team</a> builds and pays for it. Nobody pays to change what it says.</p>
+
+  <h2>Corrections</h2>
+  <p>When we get something wrong, we fix it and the promise timeline shows the change with its date.<% if ENV["CORRECTIONS_EMAIL"].present? %> Send corrections to <a href="mailto:<%= ENV["CORRECTIONS_EMAIL"] %>"><%= ENV["CORRECTIONS_EMAIL"] %></a> with a link to your source.<% end %></p>
+</article>

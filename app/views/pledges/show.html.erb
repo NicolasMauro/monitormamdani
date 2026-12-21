@@ -1,0 +1,77 @@
+<nav class="crumbs"><a href="/">Home</a> / <a href="/promises">Promises</a> / <%= @pledge.title %></nav>
+<article class="pledge">
+  <p class="kicker"><%= @pledge.category %></p>
+  <h1>Mamdani's promise: <%= @pledge.title %></h1>
+  <div class="status-row">
+    <%= status_badge(@pledge.status) %>
+    <span class="muted small">
+      <% if @pledge.status_changed_on %>Status since <%= date_long(@pledge.status_changed_on) %> · <% end %>
+      Last checked <%= @pledge.last_checked_at ? date_long(@pledge.last_checked_at.to_date) : "soon" %>
+    </span>
+  </div>
+
+  <section class="panel">
+    <h2 class="ph">What he promised</h2>
+    <blockquote><%= @pledge.pledge_text %></blockquote>
+    <% if @pledge.pledge_source_url %><p class="small">Source: <a href="<%= @pledge.pledge_source_url %>" rel="noopener" target="_blank"><%= host_of(@pledge.pledge_source_url) %></a></p><% end %>
+  </section>
+
+  <section class="panel">
+    <h2 class="ph">Where it stands</h2>
+    <p class="prose"><%= @pledge.status_summary.presence || "Our first check of this promise is scheduled." %></p>
+    <p class="muted small"><%= Pledge::STATUSES[@pledge.status][:note] %> <a href="/methodology#statuses">What the statuses mean</a>.</p>
+  </section>
+
+  <section class="panel">
+    <h2 class="ph">Timeline</h2>
+    <ol class="timeline">
+      <% @updates.each do |u| %>
+        <li class="<%= "change" if u.status_change? %>">
+          <time datetime="<%= u.occurred_on.iso8601 %>"><%= date_long(u.occurred_on) %></time>
+          <strong><%= u.headline %></strong>
+          <% if u.body.present? %><p><%= u.body %></p><% end %>
+          <a class="src" href="<%= u.source_url %>" rel="noopener" target="_blank"><%= u.source_name %> ↗</a>
+        </li>
+      <% end %>
+      <% if @updates.empty? %><li class="muted">No dated evidence yet.</li><% end %>
+    </ol>
+  </section>
+
+  <% if @markets.any? %>
+    <section class="panel">
+      <h2 class="ph">Prediction markets on this promise</h2>
+      <p class="muted small">Prices show what traders expect, not what will happen.</p>
+      <table class="tbl">
+        <thead><tr><th>Market</th><th class="num">Yes</th><th class="num">7 days</th></tr></thead>
+        <tbody>
+          <% @markets.each do |m| %>
+            <tr>
+              <td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td>
+              <td class="num"><%= m.closed ? "Resolved #{m.outcome&.upcase}" : "#{m.yes_percent}%" %></td>
+              <td class="num"><%= m.closed ? "" : pts(m.change_since(7.days.ago)) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  <% end %>
+
+  <% if @press.any? %>
+    <section class="panel">
+      <h2 class="ph">City Hall releases that mention it</h2>
+      <ul class="feed">
+        <% @press.each do |r| %><li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li><% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @related.any? %>
+    <section class="panel">
+      <h2 class="ph">Related promises</h2>
+      <ul class="feed"><% @related.each do |p| %><li><a href="/promises/<%= p.slug %>"><%= p.title %></a> <%= status_badge(p.status) %></li><% end %></ul>
+    </section>
+  <% end %>
+
+  <p class="byline">By the <a href="/about">Virlo Team</a>. Checked daily against primary sources.<% if ENV["CORRECTIONS_EMAIL"].present? %> Found an error? Email <a href="mailto:<%= ENV["CORRECTIONS_EMAIL"] %>"><%= ENV["CORRECTIONS_EMAIL"] %></a>.<% end %></p>
+</article>
+<%= render "shared/signup" %>
