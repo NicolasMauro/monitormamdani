@@ -24,6 +24,26 @@ jobs:
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
       
+  setup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Run the setup from the README
+        run: bin/setup --skip-server
+
+      - name: Start the app and load the home page
+        run: |
+          bin/rails server -d
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://localhost:3000/
+
   lint:
     runs-on: ubuntu-latest
     env:

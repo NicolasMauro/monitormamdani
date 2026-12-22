@@ -43,7 +43,7 @@ bin/rails sync:all     # markets, press and 311; no key needed
 bin/rails server
 ```
 
-Open http://localhost:3000. On Windows, put `ruby` before each `bin/` command.
+Open http://localhost:3000. On Windows, use `bundle install` and `ruby bin/rails db:prepare` instead of `bin/setup`, and put `ruby` before each other `bin/` command.
 
 The promise list starts empty. The next two commands call Claude and cost money:
 
