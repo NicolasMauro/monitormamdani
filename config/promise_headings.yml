@@ -1,0 +1,27 @@
+# H1 and page title for promise pages, written around the phrase people search for.
+# A promise that is not here gets the default heading: "Mamdani's promise: <title>".
+# Pick phrases from search data, and only use one that the page really answers.
+rent-freeze:
+  h1: "Mamdani rent freeze: where the NYC rent freeze stands"
+  title: "Mamdani Rent Freeze"
+city-grocery-stores:
+  h1: "Mamdani grocery stores: NYC's city-owned store plan"
+  title: "Mamdani Grocery Stores"
+free-buses:
+  h1: "Free buses in NYC: where Mamdani's promise stands"
+  title: "Free Buses in NYC"
+universal-child-care:
+  h1: "NYC free child care: where Mamdani's promise stands"
+  title: "NYC Free Child Care Under Mamdani"
+affordable-homes:
+  h1: "Mamdani housing plan: 200,000 affordable homes"
+  title: "Mamdani Housing Plan"
+community-safety-department:
+  h1: "NYC Department of Community Safety: Mamdani's plan"
+  title: "NYC Department of Community Safety"
+millionaire-tax:
+  h1: "NYC millionaire tax: Mamdani's 2% plan"
+  title: "NYC Millionaire Tax"
+free-cuny:
+  h1: "Free CUNY tuition: where Mamdani's promise stands"
+  title: "Free CUNY Tuition Under Mamdani"

@@ -1,7 +1,7 @@
 <nav class="crumbs"><a href="/">Home</a> / <a href="/promises">Promises</a> / <%= @pledge.title %></nav>
 <article class="pledge">
   <p class="kicker"><%= @pledge.category %></p>
-  <h1>Mamdani's promise: <%= @pledge.title %></h1>
+  <h1><%= @pledge.heading %></h1>
   <div class="status-row">
     <%= status_badge(@pledge.status) %>
     <span class="muted small">

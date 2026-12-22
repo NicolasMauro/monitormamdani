@@ -16,7 +16,11 @@ class Pledge < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
 
+  HEADINGS = YAML.load_file(Rails.root.join("config/promise_headings.yml")).freeze
+
   def to_param = slug
+  def heading = HEADINGS.dig(slug, "h1") || "Mamdani's promise: #{title}"
+  def search_title = HEADINGS.dig(slug, "title") || "Mamdani #{title}"
   def status_label = STATUSES.fetch(status)[:label]
 
   # Press releases that mention this pledge, newest first.

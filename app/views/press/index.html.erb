@@ -1,6 +1,13 @@
 <nav class="crumbs"><a href="/">Home</a> / City Hall</nav>
-<h1>Mayor Mamdani press releases and executive orders</h1>
+<h1>Mamdani executive orders and press releases</h1>
 <p class="lede">Every release, transcript and executive order the Mayor's Office publishes on nyc.gov, linked to the promise it touches. We read the nyc.gov sitemap every 3 hours.</p>
+<% if @orders.any? %>
+<section class="panel">
+  <h2 class="ph">Executive orders</h2>
+  <p class="muted small">Executive orders and signing announcements from nyc.gov, newest first. Emergency orders are left out, because most of them extend an earlier order.</p>
+  <ul class="feed"><% @orders.each do |o| %><li><a href="<%= o.url %>" rel="noopener" target="_blank"><%= o.title %></a> <span class="muted small"><%= date_long(o.published_on) %></span></li><% end %></ul>
+</section>
+<% end %>
 <section class="panel">
   <h2 class="ph">Releases per month</h2>
   <% max = @by_month.map(&:last).max.to_f %>

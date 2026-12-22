@@ -14,7 +14,7 @@ class PledgesController < ApplicationController
     @markets = @pledge.markets.order(closed: :asc).by_volume.limit(8)
     @press = @pledge.press_releases.limit(10)
     @related = Pledge.where(category: @pledge.category).where.not(id: @pledge.id).ordered.limit(4)
-    meta title: "Mamdani #{@pledge.title}: #{@pledge.status_label} (#{(@pledge.last_checked_at || Time.current).strftime('%b %Y')})",
+    meta title: "#{@pledge.search_title}: #{@pledge.status_label} (#{(@pledge.last_checked_at || Time.current).strftime('%b %Y')})",
          description: "#{@pledge.status_summary.to_s.truncate(150, separator: ' ')}".presence || @pledge.pledge_text.truncate(155),
          type: "article",
          json_ld: [JsonLd.pledge_article(@pledge), JsonLd.breadcrumbs([["Promises", "/promises"], [@pledge.title, "/promises/#{@pledge.slug}"]])]

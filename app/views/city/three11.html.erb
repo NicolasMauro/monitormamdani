@@ -1,5 +1,5 @@
 <nav class="crumbs"><a href="/">Home</a> / 311</nav>
-<h1>NYC 311 this week</h1>
+<h1>NYC 311 complaints this week</h1>
 <% if (d = @snap&.data) %>
   <p class="lede">New Yorkers filed <strong><%= number_with_delimiter(d["total"]) %></strong> 311 service requests from <%= date_long(Date.iso8601(d.dig("period", "from"))) %> to <%= date_long(Date.iso8601(d.dig("period", "to"))) %>.
   That is <%= pct_change(d["total"], d["total_prev_week"]).then { |c| c ? "#{c.abs}% #{c.negative? ? 'fewer' : 'more'} than the week before" : "" } %><%= pct_change(d["total"], d["total_last_year"]).then { |c| c ? " and #{c.abs}% #{c.negative? ? 'fewer' : 'more'} than the same week last year" : "" } %>.

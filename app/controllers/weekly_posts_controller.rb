@@ -1,7 +1,7 @@
 class WeeklyPostsController < ApplicationController
   def index
     @posts = WeeklyPost.published
-    meta title: "Mamdani Tracker Weekly: What Changed Each Week",
+    meta title: "Mamdani News: Weekly Recap of the Mayor's Promises",
          description: "A dated weekly recap of Mayor Mamdani's promises, City Hall actions, prediction markets, 311 data and short-form video, written from the tracker's data."
   end
 

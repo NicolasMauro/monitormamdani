@@ -1,5 +1,5 @@
 <nav class="crumbs"><a href="/">Home</a> / Promises</nav>
-<h1>Mamdani promise tracker</h1>
+<h1>Mamdani promise tracker: all <%= @pledges.size %> campaign promises</h1>
 <p class="lede">Every checkable promise from Zohran Mamdani's 2025 campaign, with its current status and the evidence behind it. Statuses are checked daily against primary sources. <a href="/methodology">How we rate promises</a>.</p>
 <ul class="legend">
   <% @counts.each do |status, n| %><li><%= status_badge(status) %> <strong><%= n %></strong></li><% end %>
