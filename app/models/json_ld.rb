@@ -61,6 +61,10 @@ module JsonLd
     { "@context" => "https://schema.org", "@type" => "AboutPage", "name" => "About Monitor Mamdani", "url" => "#{SITE_URL}/about", "publisher" => publisher }
   end
 
+  def contact_page
+    { "@context" => "https://schema.org", "@type" => "ContactPage", "name" => "Contact Monitor Mamdani", "url" => "#{SITE_URL}/contact", "publisher" => publisher }
+  end
+
   def breadcrumbs(items)
     { "@context" => "https://schema.org", "@type" => "BreadcrumbList",
       "itemListElement" => ([["Home", "/"]] + items).each_with_index.map { |(name, path), i| { "@type" => "ListItem", "position" => i + 1, "name" => name, "item" => "#{SITE_URL}#{path}" } } }

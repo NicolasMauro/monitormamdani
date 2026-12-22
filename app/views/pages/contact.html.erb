@@ -1,0 +1,22 @@
+<% email = ENV["CORRECTIONS_EMAIL"].presence %>
+<nav class="crumbs"><a href="/">Home</a> / Contact</nav>
+<article class="prose doc">
+  <h1>Contact Monitor Mamdani</h1>
+  <% if email %>
+    <p>Email the <a href="/about">Virlo Team</a> at <a href="mailto:<%= email %>"><%= email %></a>.</p>
+  <% else %>
+    <p>Open an issue on <a href="<%= REPO_URL %>/issues" rel="noopener">GitHub</a>.</p>
+  <% end %>
+
+  <h2>Corrections</h2>
+  <p>Tell us which promise or page is wrong, and include a link to your source. When we fix a promise, its timeline shows the change with its date. The <a href="/methodology">methodology</a> explains how we rate promises.</p>
+
+  <h2>Press</h2>
+  <p>You can quote our ratings and data with credit and a link to the page you used. Every rating links to its sources. Email us if you need a number explained.</p>
+
+  <h2>Code</h2>
+  <p>The code is open source. Report a bug or suggest a change on <a href="<%= REPO_URL %>" rel="noopener">GitHub</a>.</p>
+
+  <h2>Reaching City Hall</h2>
+  <p>We are not part of city government. To contact the mayor, use the <a href="https://www.nyc.gov/mayors-office" rel="noopener">Mayor's Office site</a>. For a city service, call 311.</p>
+</article>

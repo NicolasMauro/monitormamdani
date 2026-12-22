@@ -21,4 +21,13 @@ class PagesController < ApplicationController
     meta title: "About Monitor Mamdani and the Virlo Team", description: "Monitor Mamdani is a nonpartisan tracker of NYC Mayor Zohran Mamdani's promises, built and run by the Virlo Team, the short-form video intelligence company.",
          json_ld: [JsonLd.organization, JsonLd.about_page]
   end
+
+  def contact
+    meta title: "Contact Monitor Mamdani: Corrections and Press", description: "Contact the team behind Monitor Mamdani, the NYC mayor promise tracker. Send a correction with a source, ask a press question or report a bug.",
+         json_ld: [JsonLd.organization, JsonLd.contact_page]
+  end
+
+  def privacy
+    meta title: "Privacy | Monitor Mamdani", description: "What Monitor Mamdani collects: email sign-ups, cookie-free visit counts, one session cookie and server logs. How to have your data removed."
+  end
 end

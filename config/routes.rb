@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   resources :weekly, only: %i[index show], param: :slug, controller: "weekly_posts"
   get "methodology" => "pages#methodology"
   get "about" => "pages#about"
+  get "contact" => "pages#contact"
+  get "privacy" => "pages#privacy"
   post "subscribe" => "signups#create"
 
   get "sitemap.xml" => "seo#sitemap", defaults: { format: :xml }

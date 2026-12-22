@@ -1,0 +1,22 @@
+<% email = ENV["CORRECTIONS_EMAIL"].presence %>
+<nav class="crumbs"><a href="/">Home</a> / Privacy</nav>
+<article class="prose doc">
+  <h1>Privacy</h1>
+  <p class="muted">Last updated December 22, 2026</p>
+  <p>You can read all of Monitor Mamdani without an account. This page lists what we collect.</p>
+
+  <h2>Email sign-ups</h2>
+  <p>If you sign up for updates, we store your email address, the page you signed up on and the date. We use the address to send you Monitor Mamdani updates. Some people who signed up before December 22, 2026 are also on our old list at Buttondown, which we no longer add to.</p>
+
+  <h2>Analytics</h2>
+  <p>We use <a href="https://umami.is" rel="noopener">Umami</a> to count visits and see which pages people read. Umami does not use cookies.</p>
+
+  <h2>Cookies</h2>
+  <p>The site sets one session cookie. It protects the sign-up form and shows you the message after you submit it.</p>
+
+  <h2>Server logs</h2>
+  <p>Our server logs each request, including the IP address and the page. We use the logs to fix problems and stop abuse. The site runs on Fly.io.</p>
+
+  <h2>Remove your data</h2>
+  <p><% if email %>Email <a href="mailto:<%= email %>"><%= email %></a> and we will delete your address from our lists.<% else %>See the <a href="/contact">contact page</a>.<% end %></p>
+</article>

@@ -2,7 +2,7 @@ class SeoController < ApplicationController
   def sitemap
     @urls = [["/", Pledge.maximum(:updated_at)], ["/promises", Pledge.maximum(:updated_at)], ["/weekly", WeeklyPost.maximum(:updated_at)],
              ["/markets", Market.maximum(:updated_at)], ["/city-hall", PressRelease.maximum(:created_at)], ["/311", Snapshot.where(kind: "nyc311").maximum(:updated_at)],
-             ["/social", Snapshot.where(kind: "social").maximum(:updated_at)], ["/methodology", nil], ["/about", nil]]
+             ["/social", Snapshot.where(kind: "social").maximum(:updated_at)], ["/methodology", nil], ["/about", nil], ["/contact", nil], ["/privacy", nil]]
     @urls += Pledge.ordered.map { |p| ["/promises/#{p.slug}", p.updated_at] }
     @urls += WeeklyPost.published.map { |p| ["/weekly/#{p.slug}", p.updated_at] }
   end
