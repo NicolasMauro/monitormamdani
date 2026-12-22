@@ -36,6 +36,7 @@ class ApplicationController < ActionController::Base
   end
 
   def cache_publicly
-    expires_in 10.minutes, public: true, stale_while_revalidate: 1.hour if request.get?
+    # Short browser cache so a deploy or a data sync shows within a minute.
+    expires_in 1.minute, public: true if request.get?
   end
 end

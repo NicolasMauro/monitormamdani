@@ -1,4 +1,5 @@
 <aside class="rail" id="markets-rail" aria-label="Prediction markets">
+<div class="rail-box">
   <div class="rail-head">
     <h2>Prediction Markets</h2>
     <span class="muted small"><%= rail_markets.size %> open · Kalshi + Polymarket</span>
@@ -25,4 +26,5 @@
   <% end %>
   <% if rail_markets.empty? %><p class="muted small">No open markets right now.</p><% end %>
   <p class="rail-foot muted small">Prices are what traders pay for a YES share, not a forecast by us. Synced every hour. <a href="/markets">All markets and history</a></p>
+</div>
 </aside>
