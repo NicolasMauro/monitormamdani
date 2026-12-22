@@ -1,0 +1,11 @@
+<h1>Admin</h1>
+<div class="grid-3">
+  <section class="panel"><p class="label">Email signups</p><p class="stat"><%= @signups %></p><p><a href="/admin/signups.csv">Download CSV</a></p></section>
+  <section class="panel"><p class="label">API spend, 30 days</p><% @spend_30d.each do |prov, usd| %><p><%= prov %>: $<%= usd.to_f.round(2) %></p><% end %></section>
+  <section class="panel"><p class="label">Promises</p><p class="stat"><%= @pledges.size %></p></section>
+</div>
+<section class="panel"><h2 class="ph">Recent signups</h2><ul class="feed"><% @recent_signups.each do |s| %><li><%= s.email %> <span class="muted small"><%= s.created_at.to_date %> <%= s.source_path %></span></li><% end %></ul></section>
+<section class="panel"><h2 class="ph">Recent API calls</h2>
+  <table class="tbl"><tbody><% @calls.each do |c| %><tr><td class="small"><%= c.created_at.strftime("%b %-d %-l:%M %p") %></td><td><%= c.provider %></td><td><%= c.purpose %></td><td class="num">$<%= c.cost_usd.to_f.round(3) %></td></tr><% end %></tbody></table></section>
+<section class="panel"><h2 class="ph">Promises</h2>
+  <table class="tbl"><tbody><% @pledges.each do |p| %><tr><td><a href="/promises/<%= p.slug %>"><%= p.title %></a></td><td><%= status_badge(p.status) %></td><td class="small"><%= p.last_checked_at&.strftime("%b %-d %-l:%M %p") %></td></tr><% end %></tbody></table></section>

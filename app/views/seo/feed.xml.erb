@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Monitor Mamdani Weekly</title>
+  <link><%= SITE_URL %>/weekly</link>
+  <atom:link href="<%= SITE_URL %>/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Weekly recap of Mayor Zohran Mamdani's promises, City Hall actions, markets and 311 data. By the Virlo Team.</description>
+  <language>en-us</language>
+<% @posts.each do |p| %>  <item>
+    <title><%= p.title %></title>
+    <link><%= SITE_URL %>/weekly/<%= p.slug %></link>
+    <guid isPermaLink="true"><%= SITE_URL %>/weekly/<%= p.slug %></guid>
+    <pubDate><%= p.published_at.rfc2822 %></pubDate>
+    <description><%= p.description %></description>
+  </item>
+<% end %></channel>
+</rss>

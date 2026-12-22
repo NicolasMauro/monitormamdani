@@ -1,0 +1,102 @@
+<section class="hero">
+  <p class="kicker">Mamdani Tracker · updated <%= @last_checked ? "#{time_ago_in_words(@last_checked)} ago" : "daily" %></p>
+  <h1>Is Mayor Mamdani keeping his promises?</h1>
+  <p class="lede">We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. We check them every day.</p>
+  <div class="scorebar" role="img" aria-label="<%= @counts.map { |s, n| "#{n} #{Pledge::STATUSES[s][:label]}" }.join(", ") %>">
+    <% total = [@pledges.size, 1].max %>
+    <% @counts.each do |status, n| next if n.zero? %>
+      <span class="seg s-<%= status.dasherize %>" style="flex: <%= n %>" title="<%= n %> <%= Pledge::STATUSES[status][:label] %>"></span>
+    <% end %>
+  </div>
+  <ul class="legend">
+    <% @counts.each do |status, n| %>
+      <li><%= status_badge(status) %> <strong><%= n %></strong></li>
+    <% end %>
+  </ul>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="ph"><a href="/promises">All promises</a></h2>
+    <table class="tbl">
+      <thead><tr><th>Promise</th><th>Status</th><th class="num hide-sm">Updated</th></tr></thead>
+      <tbody>
+        <% @pledges.each do |p| %>
+          <tr>
+            <td><a href="/promises/<%= p.slug %>"><%= p.title %></a><br><span class="muted small"><%= p.category %></span></td>
+            <td><%= status_badge(p.status) %></td>
+            <td class="num muted small hide-sm"><%= date_short(p.updates.first&.occurred_on || p.updated_at.to_date) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="stack">
+    <section class="panel">
+      <h2 class="ph">Latest changes</h2>
+      <ul class="feed">
+        <% @recent_updates.each do |u| %>
+          <li>
+            <span class="muted small"><%= date_short(u.occurred_on) %></span>
+            <a href="/promises/<%= u.pledge.slug %>"><%= u.pledge.title %></a>: <%= u.headline %>
+            <a class="src" href="<%= u.source_url %>" rel="noopener" target="_blank"><%= u.source_name %></a>
+          </li>
+        <% end %>
+        <% if @recent_updates.empty? %><li class="muted">The first daily check runs at 8 AM.</li><% end %>
+      </ul>
+    </section>
+
+    <% if @latest_post %>
+      <section class="panel">
+        <h2 class="ph"><a href="/weekly">This week</a></h2>
+        <p><a class="big-link" href="/weekly/<%= @latest_post.slug %>"><%= @latest_post.title %></a></p>
+        <p class="muted"><%= @latest_post.description %></p>
+      </section>
+    <% end %>
+
+    <section class="panel">
+      <h2 class="ph"><a href="/markets">What traders expect</a></h2>
+      <table class="tbl">
+        <tbody>
+          <% @markets.each do |m| %>
+            <tr><td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td><td class="num amber"><%= m.yes_percent %>%</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<div class="grid-3">
+  <section class="panel">
+    <h2 class="ph"><a href="/city-hall">City Hall</a></h2>
+    <ul class="feed">
+      <% @press.each do |r| %>
+        <li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li>
+      <% end %>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2 class="ph"><a href="/311">311 this week</a></h2>
+    <% if (d = @three11&.data) %>
+      <p class="stat"><%= number_with_delimiter(d["total"]) %></p>
+      <p class="muted small">service requests, <%= date_short(Date.iso8601(d.dig("period", "from"))) %>–<%= date_short(Date.iso8601(d.dig("period", "to"))) %></p>
+      <ol class="mini">
+        <% Array(d["top_types"]).first(5).each do |t| %><li><%= t["type"] %> <span class="muted"><%= number_with_delimiter(t["count"]) %></span></li><% end %>
+      </ol>
+    <% else %><p class="muted">Loading.</p><% end %>
+  </section>
+  <section class="panel">
+    <h2 class="ph"><a href="/social">On TikTok, Reels, Shorts</a></h2>
+    <% if (s = @social&.data) && s["week"] %>
+      <p class="stat"><%= compact_number(s.dig("week", "views")) %></p>
+      <p class="muted small">views on the top videos about the mayor in 7 days</p>
+      <ol class="mini">
+        <% Array(s.dig("week", "top_videos")).first(3).each do |v| %><li><a href="<%= v["url"] %>" rel="noopener" target="_blank">@<%= v["creator"] %></a> <span class="muted"><%= compact_number(v["views"]) %></span></li><% end %>
+      </ol>
+    <% else %><p class="muted">Short-form video data starts this week.</p><% end %>
+  </section>
+</div>
+
+<%= render "shared/signup" %>

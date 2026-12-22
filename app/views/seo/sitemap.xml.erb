@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<% @urls.each do |path, updated| %>  <url><loc><%= SITE_URL %><%= path %></loc><% if updated %><lastmod><%= updated.to_date.iso8601 %></lastmod><% end %></url>
+<% end %></urlset>

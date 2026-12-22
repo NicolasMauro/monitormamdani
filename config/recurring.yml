@@ -1,0 +1,23 @@
+# Times are New York time (config.time_zone). Solid Queue runs inside Puma on the single Fly machine.
+production:
+  sync_markets:
+    class: SyncMarketsJob
+    schedule: every hour at minute 7
+  sync_press:
+    class: SyncPressJob
+    schedule: every 3 hours at minute 20
+  sync_city_data:
+    class: SyncCityDataJob
+    schedule: every day at 6:30am
+  sync_social:
+    class: SyncSocialJob
+    schedule: every day at 7am
+  check_pledges:
+    class: CheckPledgesJob
+    schedule: every day at 8am
+  weekly_post:
+    class: WeeklyPostJob
+    schedule: every monday at 9am
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12

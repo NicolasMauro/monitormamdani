@@ -1,0 +1,22 @@
+<nav class="crumbs"><a href="/">Home</a> / City Hall</nav>
+<h1>Mayor Mamdani press releases and executive orders</h1>
+<p class="lede">Every release, transcript and executive order the Mayor's Office publishes on nyc.gov, linked to the promise it touches. We read the nyc.gov sitemap every 3 hours.</p>
+<section class="panel">
+  <h2 class="ph">Releases per month</h2>
+  <% max = @by_month.map(&:last).max.to_f %>
+  <ul class="bars"><% @by_month.each do |m, n| %><li><span class="bar-label"><%= Date.strptime(m, "%Y-%m").strftime("%b %Y") %></span><span class="bar"><span style="width: <%= (n / max * 100).round %>%"></span></span><span class="num"><%= n %></span></li><% end %></ul>
+</section>
+<section class="panel">
+  <h2 class="ph">Latest</h2>
+  <table class="tbl">
+    <thead><tr><th>Date</th><th>Title</th><th>Promise</th></tr></thead>
+    <tbody>
+      <% pledges = Pledge.all.index_by(&:slug) %>
+      <% @releases.each do |r| %>
+        <tr><td class="muted small nowrap"><%= date_short(r.published_on) %></td>
+            <td><a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a> <% if r.kind != "release" %><span class="tag"><%= r.kind.humanize %></span><% end %></td>
+            <td class="small"><%= safe_join(Array(r.pledge_slugs).filter_map { |s| pledges[s] }.map { |p| link_to(p.title, "/promises/#{p.slug}") }, ", ") %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

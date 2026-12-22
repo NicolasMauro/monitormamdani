@@ -1,0 +1,10 @@
+<section class="panel signup">
+  <h2 class="ph">Get the weekly tracker by email</h2>
+  <p class="muted">One email a week when we start sending. No spam. Unsubscribe any time.</p>
+  <%= form_with url: subscribe_path, method: :post, class: "signup-form", data: { turbo: false } do |f| %>
+    <%= f.email_field :email, required: true, placeholder: "you@example.com", autocomplete: "email", "aria-label": "Email address" %>
+    <%= f.hidden_field :source_path, value: request.path %>
+    <div class="hp" aria-hidden="true"><%= f.text_field :website, tabindex: "-1", autocomplete: "off" %></div>
+    <%= f.submit "Keep me informed" %>
+  <% end %>
+</section>

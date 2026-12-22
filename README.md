@@ -1,13 +1,24 @@
-# Monitor Mamdani - Live Terminal Feed
+# README
 
-A 90s Bloomberg terminal-style website displaying live trend alerts from Virlo.ai API found at dev.virlo.ai.
+This README would normally document whatever steps are necessary to get the
+application up and running.
 
-## Credits
+Things you may want to cover:
 
-Data powered by [Virlo.ai](https://virlo.ai), [Firecrawl](https://firecrawl.dev), [Polymarket](https://polymarket.com), and [Kalshi](https://kalshi.com) - Advanced trend analysis and viral content detection.
+* Ruby version
 
-Visit: [https://virlo.ai](https://virlo.ai)
+* System dependencies
 
-## License
+* Configuration
 
-© 2026 Monitor Mamdani. All rights reserved.
+* Database creation
+
+* Database initialization
+
+* How to run the test suite
+
+* Services (job queues, cache servers, search engines, etc.)
+
+* Deployment instructions
+
+* ...

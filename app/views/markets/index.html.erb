@@ -1,0 +1,39 @@
+<nav class="crumbs"><a href="/">Home</a> / Markets</nav>
+<h1>Mamdani prediction markets</h1>
+<p class="lede">Live odds from <a href="https://kalshi.com" rel="noopener">Kalshi</a> and <a href="https://polymarket.com" rel="noopener">Polymarket</a> on what Mayor Mamdani will deliver. A price of 30% means traders put about a 30% chance on "yes". Prices are not forecasts by us. Updated every hour.</p>
+
+<section class="panel">
+  <h2 class="ph">Open markets (<%= @open.size %>)</h2>
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>Market</th><th>Promise</th><th class="num">Yes</th><th class="num">24 h</th><th class="num">7 days</th><th class="num">Volume</th><th class="num">Closes</th></tr></thead>
+    <tbody>
+      <% @open.each do |m| %>
+        <tr>
+          <td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td>
+          <td><% if m.pledge %><a href="/promises/<%= m.pledge.slug %>"><%= m.pledge.title %></a><% end %></td>
+          <td class="num amber"><%= m.yes_percent %>%</td>
+          <td class="num"><%= pts(m.change_since(24.hours.ago)) %></td>
+          <td class="num"><%= pts(m.change_since(7.days.ago)) %></td>
+          <td class="num muted">$<%= compact_number(m.volume.to_f) %></td>
+          <td class="num muted small"><%= m.closes_at&.strftime("%b %Y") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="ph">Resolved since January 2026</h2>
+  <table class="tbl">
+    <thead><tr><th>Market</th><th class="num">Result</th><th class="num">Closed</th></tr></thead>
+    <tbody>
+      <% @resolved.each do |m| %>
+        <tr><td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td>
+            <td class="num <%= m.outcome == "yes" ? "up" : "down" %>"><%= m.outcome&.upcase %></td>
+            <td class="num muted small"><%= m.closes_at&.strftime("%b %-d, %Y") %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
