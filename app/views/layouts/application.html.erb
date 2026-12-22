@@ -24,12 +24,13 @@
     <script defer src="https://cloud.umami.is/script.js" data-website-id="<%= ENV.fetch("UMAMI_WEBSITE_ID", "3c9accf0-a99c-491d-aa47-e7952b559680") %>"></script>
   </head>
   <body>
+    <%= render "shared/ticker" %>
     <header class="top">
       <div class="wrap wide top-row">
         <a class="brand" href="/"><span class="amber">MONITOR</span>MAMDANI<span class="cursor">_</span></a>
         <nav class="nav" aria-label="Main">
           <a href="/promises" class="<%= "on" if request.path.start_with?("/promises") %>">Promises</a>
-          <a href="/weekly" class="<%= "on" if request.path.start_with?("/weekly") %>">Weekly</a>
+          <a href="/weekly" class="<%= "on" if request.path.start_with?("/weekly") %>">Blog</a>
           <a href="/city-hall" class="<%= "on" if request.path == "/city-hall" %>">City Hall</a>
           <a href="/markets" class="<%= "on" if request.path == "/markets" %>">Markets</a>
           <a href="/311" class="<%= "on" if request.path == "/311" %>">311</a>
@@ -39,6 +40,9 @@
       </div>
     </header>
 
+    <% if content_for?(:intro) %>
+      <div class="intro wrap wide"><%= yield :intro %></div>
+    <% end %>
     <% rail = !content_for?(:no_rail) %>
     <div class="shell <%= "has-rail" if rail %>">
       <main>
@@ -50,6 +54,9 @@
       </main>
       <%= render "shared/rail" if rail %>
     </div>
+    <% if content_for?(:outro) %>
+      <div class="outro"><div class="wrap wide"><%= yield :outro %></div></div>
+    <% end %>
 
     <footer class="foot">
       <div class="wrap wide foot-grid">

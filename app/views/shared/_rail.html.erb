@@ -1,6 +1,6 @@
 <aside class="rail" id="markets-rail" aria-label="Prediction markets">
   <div class="rail-head">
-    <h2>Prediction markets</h2>
+    <h2>Prediction Markets</h2>
     <span class="muted small"><%= rail_markets.size %> open · Kalshi + Polymarket</span>
   </div>
   <% rail_markets.chunk_while { |a, b| a["source"] == b["source"] }.each do |group| %>

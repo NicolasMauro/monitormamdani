@@ -1,0 +1,23 @@
+<% items = ticker_items %>
+<% if items.any? %>
+  <div class="ticker" role="region" aria-label="Today's biggest market moves and latest news">
+    <div class="track">
+      <% 2.times do |copy| %>
+        <div class="run" <%= 'aria-hidden="true"'.html_safe if copy == 1 %>>
+          <% items.each do |it| %>
+            <span class="tk-brand">MONITOR MAMDANI</span>
+            <span class="tk tk-<%= it["kind"] %>">
+              <span class="tk-label"><%= it["label"] %></span>
+              <a href="<%= it["url"] %>" <%= 'rel="noopener" target="_blank"'.html_safe if it["url"].start_with?("http") %> <%= 'tabindex="-1"'.html_safe if copy == 1 %>><%= it["text"] %></a>
+              <% if it["change"] %><%= pts(it["change"]) %> <span class="muted">24h</span><% end %>
+              <% if (r = it["related"]) %>
+                <span class="tk-rel">→ <span class="tk-label"><%= r["label"] %></span>
+                  <a href="<%= r["url"] %>" <%= 'rel="noopener" target="_blank"'.html_safe if r["url"].start_with?("http") %> <%= 'tabindex="-1"'.html_safe if copy == 1 %>><%= r["text"].truncate(80) %></a></span>
+              <% end %>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

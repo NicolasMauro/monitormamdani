@@ -7,11 +7,12 @@
   kept = @counts["kept"].to_i; partly = @counts["partially_kept"].to_i
   total = [@pledges.size, 1].max
 %>
+<% content_for :intro do %>
+  <p class="kicker">Live NYC Mayor tracking dashboard</p>
+  <h1>Monitor Mamdani: the Mamdani Tracker</h1>
+  <p class="lede"><strong class="q">Is Mayor Mamdani keeping his promises?</strong> We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. Built by the <a href="<%= VIRLO_URL %>">Virlo Team</a>.</p>
+<% end %>
 <section class="hero">
-  <p class="kicker">Mamdani Tracker</p>
-  <h1>Is Mayor Mamdani keeping his promises?</h1>
-  <p class="lede">We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. Built by the <a href="<%= VIRLO_URL %>">Virlo Team</a>.</p>
-
   <div class="stats">
     <div class="statbox">
       <p class="label">Time left in term</p>
@@ -58,16 +59,16 @@
 
 <nav class="jump" aria-label="On this page">
   <a href="#promises">Promises</a>
-  <a href="#changes">Latest changes</a>
+  <a href="#changes">Alerts</a>
   <% if @latest_post %><a href="#this-week">This week</a><% end %>
   <a href="#city-hall">City Hall</a>
   <a href="#nyc311">311</a>
-  <a href="#videos">Videos</a>
+  <a href="#content">Videos</a>
   <a href="#markets-rail">Markets</a>
 </nav>
 
 <section class="panel" id="promises">
-  <h2 class="ph"><a href="/promises">Campaign promises</a> <span class="muted small">· <%= @pledges.size %> tracked</span></h2>
+  <h2 class="ph"><a href="/promises">Campaign Platform</a> <span class="muted small">· <%= @pledges.size %> promises tracked</span></h2>
   <table class="tbl">
     <thead><tr><th>Promise</th><th>Status</th><th class="num hide-sm">Updated</th></tr></thead>
     <tbody>
@@ -84,7 +85,7 @@
 
 <div class="grid-2">
   <section class="panel" id="changes">
-    <h2 class="ph">Latest changes</h2>
+    <h2 class="ph">Notable Alerts <span class="muted small">· latest promise changes</span></h2>
     <ul class="feed">
       <% @recent_updates.each do |u| %>
         <li>
@@ -107,7 +108,7 @@
       </section>
     <% end %>
     <section class="panel" id="city-hall">
-      <h2 class="ph"><a href="/city-hall">City Hall</a></h2>
+      <h2 class="ph"><a href="/city-hall">Latest News from City Hall</a></h2>
       <ul class="feed">
         <% @press.each do |r| %>
           <li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li>
@@ -119,7 +120,7 @@
 
 <div class="grid-2">
   <section class="panel" id="nyc311">
-    <h2 class="ph"><a href="/311">311 this week</a></h2>
+    <h2 class="ph"><a href="/311">311 Service Requests</a> <span class="muted small">· this week</span></h2>
     <% if (d = @three11&.data) %>
       <p class="stat"><%= number_with_delimiter(d["total"]) %></p>
       <p class="muted small">service requests, <%= date_short(Date.iso8601(d.dig("period", "from"))) %>–<%= date_short(Date.iso8601(d.dig("period", "to"))) %></p>
@@ -129,13 +130,73 @@
     <% else %><p class="muted">Loading.</p><% end %>
   </section>
   <section class="panel" id="videos">
-    <h2 class="ph"><a href="/social">On TikTok, Reels, Shorts</a></h2>
+    <h3 class="ph"><a href="#content">On TikTok, Reels, Shorts</a></h3>
     <% if (s = @social&.data) && s["week"] %>
       <p class="stat"><%= compact_number(s.dig("week", "views")) %></p>
       <p class="muted small">views on the top videos about the mayor in 7 days</p>
       <ol class="mini">
-        <% Array(s.dig("week", "top_videos")).first(5).each do |v| %><li><a href="<%= v["url"] %>" rel="noopener" target="_blank">@<%= v["creator"] %></a> <span class="muted"><%= compact_number(v["views"]) %></span></li><% end %>
+        <% Array(s.dig("week", "top_videos")).first(5).each do |v| %><li><a href="<%= v["url"] %>" rel="noopener" target="_blank">@<%= v["creator"].to_s.delete_prefix("@") %></a> <span class="muted"><%= compact_number(v["views"]) %></span></li><% end %>
       </ol>
     <% else %><p class="muted">Short-form video data starts this week.</p><% end %>
   </section>
 </div>
+
+<% content_for :outro do %>
+  <% s = @social&.data %>
+  <section class="content-zone" id="content">
+    <div class="cz-head">
+      <div>
+        <p class="kicker">What New York is watching about the mayor</p>
+        <h2 class="cz-title">Mamdani Videos</h2>
+        <p class="lede">The most-watched short-form videos about Zohran Mamdani from the last 7 days, collected by a <a href="<%= VIRLO_DEV_URL %>">Virlo API</a> research agent. Ranked by views. Paid posts are left out.</p>
+      </div>
+      <% if s && s["week"] %>
+        <div class="cz-stats">
+          <div><p class="label">Views, 7 days</p><p class="stat"><%= compact_number(s.dig("week", "views")) %></p></div>
+          <div><p class="label">New videos</p><p class="stat"><%= number_with_delimiter(s.dig("week", "videos")) %></p></div>
+          <div><p class="label">In archive</p><p class="stat"><%= number_with_delimiter(s.dig("agent", "counts", "videos")) %></p></div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if s && Array(s.dig("week", "top_videos")).any? %>
+      <div class="cz-vids">
+        <% s.dig("week", "top_videos").each_with_index do |v, i| %>
+          <a class="cz-vid" href="<%= v["url"] %>" rel="noopener" target="_blank">
+            <span class="cz-thumb">
+              <% if v["thumbnail"] %><img src="<%= v["thumbnail"] %>" alt="" loading="lazy" width="180" height="320"><% end %>
+              <span class="cz-rank">#<%= i + 1 %></span>
+              <span class="cz-views"><%= compact_number(v["views"]) %> views</span>
+            </span>
+            <span class="cz-meta"><strong>@<%= v["creator"].to_s.delete_prefix("@") %></strong> <span class="muted">· <%= v["platform"].to_s.capitalize %> · <%= date_short(Time.zone.parse(v["published"]).to_date) rescue nil %></span></span>
+            <span class="cz-cap"><%= v["caption"].to_s.squish.truncate(110) %></span>
+          </a>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="muted">Video data loads every morning at 7 AM.</p>
+    <% end %>
+
+    <div class="grid-2 cz-low">
+      <% if Array(s&.dig("trends")).any? %>
+        <section class="panel">
+          <h3 class="ph">Trending Topics</h3>
+          <ul class="chips">
+            <% s["trends"].each do |t| %><li><span class="chip-name"><%= t["name"] %></span> <span class="muted small"><%= t["video_count"] %> videos<%= " · new" if t["status"] == "new" %></span></li><% end %>
+          </ul>
+        </section>
+      <% end %>
+      <% if Array(s&.dig("official_accounts")).any? %>
+        <section class="panel">
+          <h3 class="ph">The mayor's own accounts</h3>
+          <table class="tbl"><tbody>
+            <% s["official_accounts"].each do |a| %>
+              <tr><td><a href="<%= a["profile_url"] %>" rel="noopener" target="_blank"><%= a["platform"].to_s.capitalize %> @<%= a["platform_handle"] %></a></td><td class="num"><%= compact_number(a["latest_followers"]) %> followers</td></tr>
+            <% end %>
+          </tbody></table>
+        </section>
+      <% end %>
+    </div>
+    <p class="cz-more"><a href="/social">All video data, topics and creators →</a> <span class="muted small">· Social data by <a href="<%= VIRLO_URL %>">Virlo</a>, short-form video intelligence.</span></p>
+  </section>
+<% end %>

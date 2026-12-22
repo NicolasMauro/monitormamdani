@@ -3,7 +3,9 @@ class ApplicationController < ActionController::Base
   before_action :cache_publicly
   before_action :noindex_preview_hosts
 
-  helper_method :page_meta, :rail_markets
+  helper_method :page_meta, :rail_markets, :ticker_items
+
+  def ticker_items = (@ticker_items ||= Rails.cache.fetch("ticker/v2", expires_in: 10.minutes) { Ticker.items })
 
   def page_meta = (@page_meta ||= {})
 

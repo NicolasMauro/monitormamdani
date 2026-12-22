@@ -18,7 +18,7 @@
       <% Array(s.dig("week", "top_videos")).each do |v| %>
         <a class="vid" href="<%= v["url"] %>" rel="noopener" target="_blank">
           <% if v["thumbnail"] %><img src="<%= v["thumbnail"] %>" alt="" loading="lazy" width="160" height="284"><% end %>
-          <span class="vid-meta"><strong><%= compact_number(v["views"]) %> views</strong> · <%= v["platform"] %><br>@<%= v["creator"] %><br><span class="muted small"><%= v["topic"] || v["caption"].to_s.truncate(70) %></span></span>
+          <span class="vid-meta"><strong><%= compact_number(v["views"]) %> views</strong> · <%= v["platform"] %><br>@<%= v["creator"].to_s.delete_prefix("@") %><br><span class="muted small"><%= v["topic"] || v["caption"].to_s.truncate(70) %></span></span>
         </a>
       <% end %>
     </div>
