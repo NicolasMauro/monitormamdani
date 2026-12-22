@@ -1,0 +1,28 @@
+<aside class="rail" id="markets-rail" aria-label="Prediction markets">
+  <div class="rail-head">
+    <h2>Prediction markets</h2>
+    <span class="muted small"><%= rail_markets.size %> open · Kalshi + Polymarket</span>
+  </div>
+  <% rail_markets.chunk_while { |a, b| a["source"] == b["source"] }.each do |group| %>
+    <p class="rail-group"><%= group.first["source"] %> <span class="muted"><%= group.size %></span></p>
+    <ul class="mk-list">
+      <% group.each do |m| %>
+        <li class="mk">
+          <a class="mk-title" href="<%= m["url"] %>" rel="noopener" target="_blank"><%= m["title"] %></a>
+          <div class="mk-odds">
+            <span class="mk-yes"><%= m["yes"] || "--" %>% YES</span>
+            <span class="mk-no"><%= m["no"] || "--" %>% NO</span>
+            <% if m["change"] && m["change"].abs >= 1 %>
+              <span class="mk-chg" title="Change in 7 days"><%= pts(m["change"]) %> 7d</span>
+            <% end %>
+          </div>
+          <% if m["promise"] %>
+            <a class="mk-promise" href="/promises/<%= m["promise"]["slug"] %>">Promise: <%= m["promise"]["title"] %></a>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if rail_markets.empty? %><p class="muted small">No open markets right now.</p><% end %>
+  <p class="rail-foot muted small">Prices are what traders pay for a YES share, not a forecast by us. Synced every hour. <a href="/markets">All markets and history</a></p>
+</aside>

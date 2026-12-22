@@ -4,9 +4,6 @@ class PagesController < ApplicationController
     @counts = Pledge.status_counts
     @recent_updates = PledgeUpdate.includes(:pledge).recent.limit(8)
     @latest_post = WeeklyPost.published.first
-    # Markets about a promise come first; long-shot markets about the mayor's future fill the rest.
-    @markets = (Market.open_markets.where.not(pledge_id: nil).by_volume.limit(6).to_a +
-                Market.open_markets.where(pledge_id: nil).by_volume.limit(6).to_a).first(6)
     @three11 = Snapshot.latest("nyc311")
     @social = Snapshot.latest("social")
     @press = PressRelease.where.not(kind: "transcript").recent.limit(6)

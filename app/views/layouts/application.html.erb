@@ -25,7 +25,7 @@
   </head>
   <body>
     <header class="top">
-      <div class="wrap top-row">
+      <div class="wrap wide top-row">
         <a class="brand" href="/"><span class="amber">MONITOR</span>MAMDANI<span class="cursor">_</span></a>
         <nav class="nav" aria-label="Main">
           <a href="/promises" class="<%= "on" if request.path.start_with?("/promises") %>">Promises</a>
@@ -34,20 +34,25 @@
           <a href="/markets" class="<%= "on" if request.path == "/markets" %>">Markets</a>
           <a href="/311" class="<%= "on" if request.path == "/311" %>">311</a>
           <a href="/social" class="<%= "on" if request.path == "/social" %>">Social</a>
+          <a href="#signup" class="nav-cta">Get updates</a>
         </nav>
       </div>
     </header>
 
-    <% if notice || alert %>
-      <div class="wrap"><p class="flash <%= alert ? "flash-bad" : "" %>"><%= notice || alert %></p></div>
-    <% end %>
-
-    <main class="wrap">
-      <%= yield %>
-    </main>
+    <% rail = !content_for?(:no_rail) %>
+    <div class="shell <%= "has-rail" if rail %>">
+      <main>
+        <% if notice || alert %>
+          <p class="flash <%= alert ? "flash-bad" : "" %>"><%= notice || alert %></p>
+        <% end %>
+        <%= yield %>
+        <% unless content_for?(:signup_shown) %><%= render "shared/signup" %><% end %>
+      </main>
+      <%= render "shared/rail" if rail %>
+    </div>
 
     <footer class="foot">
-      <div class="wrap foot-grid">
+      <div class="wrap wide foot-grid">
         <div>
           <p class="brand-sm"><span class="amber">MONITOR</span>MAMDANI</p>
           <p class="muted">A nonpartisan tracker of Mayor Zohran Mamdani's campaign promises. Not affiliated with the Mayor's Office or any campaign.</p>

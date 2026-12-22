@@ -1,83 +1,124 @@
+<% content_for :signup_shown, "1" %>
+<%
+  term_start = Date.new(2026, 1, 1); term_end = Date.new(2029, 12, 31)
+  term_days = (term_end - term_start).to_i + 1
+  day_n = ((Date.current - term_start).to_i + 1).clamp(1, term_days)
+  days_left = term_days - day_n
+  kept = @counts["kept"].to_i; partly = @counts["partially_kept"].to_i
+  total = [@pledges.size, 1].max
+%>
 <section class="hero">
-  <p class="kicker">Mamdani Tracker · updated <%= @last_checked ? "#{time_ago_in_words(@last_checked)} ago" : "daily" %></p>
+  <p class="kicker">Mamdani Tracker</p>
   <h1>Is Mayor Mamdani keeping his promises?</h1>
-  <p class="lede">We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. We check them every day.</p>
-  <div class="scorebar" role="img" aria-label="<%= @counts.map { |s, n| "#{n} #{Pledge::STATUSES[s][:label]}" }.join(", ") %>">
-    <% total = [@pledges.size, 1].max %>
-    <% @counts.each do |status, n| next if n.zero? %>
-      <span class="seg s-<%= status.dasherize %>" style="flex: <%= n %>" title="<%= n %> <%= Pledge::STATUSES[status][:label] %>"></span>
-    <% end %>
+  <p class="lede">We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. Built by the <a href="<%= VIRLO_URL %>">Virlo Team</a>.</p>
+
+  <div class="stats">
+    <div class="statbox">
+      <p class="label">Time left in term</p>
+      <p class="stat"><%= number_with_delimiter(days_left) %> <span class="stat-unit">days</span></p>
+      <div class="meter"><span style="width: <%= (100.0 * day_n / term_days).round(1) %>%"></span></div>
+      <p class="muted small">Day <%= number_with_delimiter(day_n) %> of <%= number_with_delimiter(term_days) %> · Jan 1, 2026 to Dec 31, 2029</p>
+    </div>
+
+    <a class="statbox statbox-link" href="/promises">
+      <p class="label">Promises kept</p>
+      <p class="stat"><span class="up"><%= kept %></span><span class="muted"> / <%= @pledges.size %></span><% if partly.positive? %> <span class="stat-unit amber">+<%= partly %> partly</span><% end %></p>
+      <div class="scorebar" role="img" aria-label="<%= @counts.map { |s, n| "#{n} #{Pledge::STATUSES[s][:label]}" }.join(", ") %>">
+        <% @counts.each do |status, n| next if n.zero? %>
+          <span class="seg s-<%= status.dasherize %>" style="flex: <%= n %>" title="<%= n %> <%= Pledge::STATUSES[status][:label] %>"></span>
+        <% end %>
+      </div>
+      <p class="muted small"><% @counts.reject { |_, n| n.zero? }.each_with_index do |(s, n), i| %><%= " · " if i.positive? %><span class="s-<%= s.dasherize %>"><%= n %> <%= Pledge::STATUSES[s][:label].downcase %></span><% end %></p>
+    </a>
+
+    <div class="statbox statbox-cta" id="signup">
+      <p class="label amber">Keep me informed</p>
+      <p class="small">Get the weekly recap of promises, markets and City Hall news. Free.</p>
+      <%= form_with url: subscribe_path, method: :post, class: "signup-form signup-tight", data: { turbo: false } do |f| %>
+        <%= f.email_field :email, required: true, placeholder: "you@example.com", autocomplete: "email", "aria-label": "Email address" %>
+        <%= f.hidden_field :source_path, value: request.path %>
+        <div class="hp" aria-hidden="true"><%= f.text_field :website, tabindex: "-1", autocomplete: "off" %></div>
+        <%= f.submit "Subscribe" %>
+      <% end %>
+    </div>
   </div>
-  <ul class="legend">
-    <% @counts.each do |status, n| %>
-      <li><%= status_badge(status) %> <strong><%= n %></strong></li>
-    <% end %>
-  </ul>
+
+  <p class="status-line">
+    <span class="live-dot" aria-hidden="true"></span> LIVE
+    <span class="muted">· Promises checked <%= @last_checked ? "#{time_ago_in_words(@last_checked)} ago" : "daily" %> · Markets hourly · City Hall every 3 hours</span>
+  </p>
+  <p class="sources muted small">Data from
+    <a href="https://www.nyc.gov/mayors-office/news" rel="noopener">nyc.gov</a> ·
+    <a href="https://kalshi.com" rel="noopener">Kalshi</a> ·
+    <a href="https://polymarket.com" rel="noopener">Polymarket</a> ·
+    <a href="https://data.cityofnewyork.us" rel="noopener">NYC Open Data</a> ·
+    <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>
+  </p>
+</section>
+
+<nav class="jump" aria-label="On this page">
+  <a href="#promises">Promises</a>
+  <a href="#changes">Latest changes</a>
+  <% if @latest_post %><a href="#this-week">This week</a><% end %>
+  <a href="#city-hall">City Hall</a>
+  <a href="#nyc311">311</a>
+  <a href="#videos">Videos</a>
+  <a href="#markets-rail">Markets</a>
+</nav>
+
+<section class="panel" id="promises">
+  <h2 class="ph"><a href="/promises">Campaign promises</a> <span class="muted small">· <%= @pledges.size %> tracked</span></h2>
+  <table class="tbl">
+    <thead><tr><th>Promise</th><th>Status</th><th class="num hide-sm">Updated</th></tr></thead>
+    <tbody>
+      <% @pledges.each do |p| %>
+        <tr>
+          <td><a href="/promises/<%= p.slug %>"><%= p.title %></a><br><span class="muted small"><%= p.category %></span></td>
+          <td><%= status_badge(p.status) %></td>
+          <td class="num muted small hide-sm"><%= date_short(p.updates.first&.occurred_on || p.updated_at.to_date) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 </section>
 
 <div class="grid-2">
-  <section class="panel">
-    <h2 class="ph"><a href="/promises">All promises</a></h2>
-    <table class="tbl">
-      <thead><tr><th>Promise</th><th>Status</th><th class="num hide-sm">Updated</th></tr></thead>
-      <tbody>
-        <% @pledges.each do |p| %>
-          <tr>
-            <td><a href="/promises/<%= p.slug %>"><%= p.title %></a><br><span class="muted small"><%= p.category %></span></td>
-            <td><%= status_badge(p.status) %></td>
-            <td class="num muted small hide-sm"><%= date_short(p.updates.first&.occurred_on || p.updated_at.to_date) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+  <section class="panel" id="changes">
+    <h2 class="ph">Latest changes</h2>
+    <ul class="feed">
+      <% @recent_updates.each do |u| %>
+        <li>
+          <span class="muted small"><%= date_short(u.occurred_on) %></span>
+          <a href="/promises/<%= u.pledge.slug %>"><%= u.pledge.title %></a>: <%= u.headline %>
+          <a class="src" href="<%= u.source_url %>" rel="noopener" target="_blank"><%= u.source_name %></a>
+        </li>
+      <% end %>
+      <% if @recent_updates.empty? %><li class="muted">The first daily check runs at 8 AM.</li><% end %>
+    </ul>
   </section>
 
   <div class="stack">
-    <section class="panel">
-      <h2 class="ph">Latest changes</h2>
-      <ul class="feed">
-        <% @recent_updates.each do |u| %>
-          <li>
-            <span class="muted small"><%= date_short(u.occurred_on) %></span>
-            <a href="/promises/<%= u.pledge.slug %>"><%= u.pledge.title %></a>: <%= u.headline %>
-            <a class="src" href="<%= u.source_url %>" rel="noopener" target="_blank"><%= u.source_name %></a>
-          </li>
-        <% end %>
-        <% if @recent_updates.empty? %><li class="muted">The first daily check runs at 8 AM.</li><% end %>
-      </ul>
-    </section>
-
     <% if @latest_post %>
-      <section class="panel">
+      <section class="panel" id="this-week">
         <h2 class="ph"><a href="/weekly">This week</a></h2>
         <p><a class="big-link" href="/weekly/<%= @latest_post.slug %>"><%= @latest_post.title %></a></p>
         <p class="muted"><%= @latest_post.description %></p>
+        <p class="small"><a href="/weekly">All weekly recaps</a> · <a href="/feed.xml">RSS</a></p>
       </section>
     <% end %>
-
-    <section class="panel">
-      <h2 class="ph"><a href="/markets">What traders expect</a></h2>
-      <table class="tbl">
-        <tbody>
-          <% @markets.each do |m| %>
-            <tr><td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td><td class="num amber"><%= m.yes_percent %>%</td></tr>
-          <% end %>
-        </tbody>
-      </table>
+    <section class="panel" id="city-hall">
+      <h2 class="ph"><a href="/city-hall">City Hall</a></h2>
+      <ul class="feed">
+        <% @press.each do |r| %>
+          <li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li>
+        <% end %>
+      </ul>
     </section>
   </div>
 </div>
 
-<div class="grid-3">
-  <section class="panel">
-    <h2 class="ph"><a href="/city-hall">City Hall</a></h2>
-    <ul class="feed">
-      <% @press.each do |r| %>
-        <li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li>
-      <% end %>
-    </ul>
-  </section>
-  <section class="panel">
+<div class="grid-2">
+  <section class="panel" id="nyc311">
     <h2 class="ph"><a href="/311">311 this week</a></h2>
     <% if (d = @three11&.data) %>
       <p class="stat"><%= number_with_delimiter(d["total"]) %></p>
@@ -87,16 +128,14 @@
       </ol>
     <% else %><p class="muted">Loading.</p><% end %>
   </section>
-  <section class="panel">
+  <section class="panel" id="videos">
     <h2 class="ph"><a href="/social">On TikTok, Reels, Shorts</a></h2>
     <% if (s = @social&.data) && s["week"] %>
       <p class="stat"><%= compact_number(s.dig("week", "views")) %></p>
       <p class="muted small">views on the top videos about the mayor in 7 days</p>
       <ol class="mini">
-        <% Array(s.dig("week", "top_videos")).first(3).each do |v| %><li><a href="<%= v["url"] %>" rel="noopener" target="_blank">@<%= v["creator"] %></a> <span class="muted"><%= compact_number(v["views"]) %></span></li><% end %>
+        <% Array(s.dig("week", "top_videos")).first(5).each do |v| %><li><a href="<%= v["url"] %>" rel="noopener" target="_blank">@<%= v["creator"] %></a> <span class="muted"><%= compact_number(v["views"]) %></span></li><% end %>
       </ol>
     <% else %><p class="muted">Short-form video data starts this week.</p><% end %>
   </section>
 </div>
-
-<%= render "shared/signup" %>

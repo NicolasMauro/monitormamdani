@@ -3,9 +3,24 @@ class ApplicationController < ActionController::Base
   before_action :cache_publicly
   before_action :noindex_preview_hosts
 
-  helper_method :page_meta
+  helper_method :page_meta, :rail_markets
 
   def page_meta = (@page_meta ||= {})
+
+  # Every open market for the sidebar: Kalshi first; markets about the mayor or a promise first; then by volume. Cached; the market sync runs hourly.
+  def rail_markets
+    @rail_markets ||= Rails.cache.fetch("rail_markets/v3", expires_in: 10.minutes) do
+      markets = Market.open_markets.includes(:pledge).by_volume.to_a
+      week_ago = MarketPrice.where(market_id: markets.map(&:id), observed_at: ..7.days.ago)
+                            .order(:observed_at).pluck(:market_id, :yes_price).to_h
+      markets.sort_by.with_index { |m, i| [m.source == "kalshi" ? 0 : 1, (m.pledge_id || m.title.match?(/mamdani/i)) ? 0 : 1, i] }.map do |m|
+        old = week_ago[m.id]
+        { "title" => m.display_title, "url" => m.url, "source" => m.source_label, "yes" => m.yes_percent, "no" => m.no_percent,
+          "change" => (old && m.yes_price ? ((m.yes_price - old) * 100).round(1).to_f : nil),
+          "promise" => m.pledge && { "slug" => m.pledge.slug, "title" => m.pledge.title } }
+      end
+    end
+  end
 
   private
 

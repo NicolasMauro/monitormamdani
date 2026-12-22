@@ -1,3 +1,4 @@
+<% content_for :no_rail, "1" %>
 <nav class="crumbs"><a href="/">Home</a> / Markets</nav>
 <h1>Mamdani prediction markets</h1>
 <p class="lede">Live odds from <a href="https://kalshi.com" rel="noopener">Kalshi</a> and <a href="https://polymarket.com" rel="noopener">Polymarket</a> on what Mayor Mamdani will deliver. A price of 30% means traders put about a 30% chance on "yes". Prices are not forecasts by us. Updated every hour.</p>
@@ -10,7 +11,7 @@
     <tbody>
       <% @open.each do |m| %>
         <tr>
-          <td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td>
+          <td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.display_title %></a> <span class="muted small"><%= m.source_label %></span></td>
           <td><% if m.pledge %><a href="/promises/<%= m.pledge.slug %>"><%= m.pledge.title %></a><% end %></td>
           <td class="num amber"><%= m.yes_percent %>%</td>
           <td class="num"><%= pts(m.change_since(24.hours.ago)) %></td>
@@ -30,7 +31,7 @@
     <thead><tr><th>Market</th><th class="num">Result</th><th class="num">Closed</th></tr></thead>
     <tbody>
       <% @resolved.each do |m| %>
-        <tr><td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.title %></a> <span class="muted small"><%= m.source_label %></span></td>
+        <tr><td><a href="<%= m.url %>" rel="noopener" target="_blank"><%= m.display_title %></a> <span class="muted small"><%= m.source_label %></span></td>
             <td class="num <%= m.outcome == "yes" ? "up" : "down" %>"><%= m.outcome&.upcase %></td>
             <td class="num muted small"><%= m.closes_at&.strftime("%b %-d, %Y") %></td></tr>
       <% end %>
