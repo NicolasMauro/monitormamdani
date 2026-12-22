@@ -13,6 +13,14 @@
     <meta property="og:url" content="<%= page_meta[:canonical] || "#{SITE_URL}#{request.path}" %>">
     <meta property="og:image" content="<%= SITE_URL %>/og.png">
     <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Monitor Mamdani, the Mamdani tracker">
+    <meta name="twitter:title" content="<%= page_meta[:title] %>">
+    <meta name="twitter:description" content="<%= page_meta[:description] %>">
+    <meta name="twitter:image" content="<%= SITE_URL %>/og.png">
+    <meta name="theme-color" content="#050607">
+    <link rel="apple-touch-icon" href="/icon.png">
     <link rel="alternate" type="application/rss+xml" title="Monitor Mamdani Weekly" href="/feed.xml">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="icon" href="/icon.png" type="image/png">
@@ -58,20 +66,60 @@
       <div class="outro"><div class="wrap wide"><%= yield :outro %></div></div>
     <% end %>
 
-    <footer class="foot">
+    <% fd = footer_data %>
+    <footer class="foot" aria-label="Site footer">
       <div class="wrap wide foot-grid">
-        <div>
+        <div class="foot-about">
           <p class="brand-sm"><span class="amber">MONITOR</span>MAMDANI</p>
-          <p class="muted">A nonpartisan tracker of Mayor Zohran Mamdani's campaign promises. Not affiliated with the Mayor's Office or any campaign.</p>
+          <p>The Mamdani tracker: a live, nonpartisan dashboard that follows New York City Mayor Zohran Mamdani's campaign promises, prediction market odds, City Hall news, 311 data and short-form video.</p>
+          <p class="muted small">Not affiliated with the Mayor's Office or any campaign.</p>
+          <p class="small">Built and run by the <a href="/about">Virlo Team</a> at <a href="<%= VIRLO_URL %>">Virlo</a>, short-form video intelligence. Social data from the <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>. <a href="<%= CASE_STUDY_URL %>">How we built this</a>.</p>
+          <% if fd["updated"] %><p class="muted small">Data last updated <time datetime="<%= fd["updated"].iso8601 %>"><%= fd["updated"].strftime("%B %-d, %Y at %-I:%M %p") %> ET</time></p><% end %>
         </div>
-        <div>
-          <p class="label">Built by</p>
-          <p><a href="<%= VIRLO_URL %>">The Virlo Team</a>. Virlo is short-form video intelligence for TikTok, Reels and Shorts. Social data comes from the <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>. <a href="<%= CASE_STUDY_URL %>">How we built this</a>.</p>
-        </div>
-        <div>
-          <p class="label">Site</p>
-          <p><a href="/methodology">Methodology</a> · <a href="/about">About</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p>
-        </div>
+        <nav class="foot-col foot-promises" aria-label="Mamdani's promises">
+          <p class="label">Mamdani's promises</p>
+          <ul>
+            <% fd["promises"].each do |p| %><li><a href="/promises/<%= p["slug"] %>"><%= p["title"] %></a></li><% end %>
+          </ul>
+          <p class="small"><a href="/promises">All <%= fd["promises"].size %> promises →</a></p>
+        </nav>
+        <nav class="foot-col" aria-label="Tracker">
+          <p class="label">Tracker</p>
+          <ul>
+            <li><a href="/promises">Mamdani promise tracker</a></li>
+            <li><a href="/markets">Mamdani prediction markets</a></li>
+            <li><a href="/city-hall">Mayor's Office news</a></li>
+            <li><a href="/311">NYC 311 data</a></li>
+            <li><a href="/social">Mamdani videos</a></li>
+            <li><a href="/weekly">Blog: weekly recap</a></li>
+          </ul>
+          <% if fd["posts"].any? %>
+            <p class="label">Latest posts</p>
+            <ul><% fd["posts"].each do |w| %><li><a href="/weekly/<%= w["slug"] %>"><%= w["title"].sub(/\AMamdani Tracker: /, "") %></a></li><% end %></ul>
+          <% end %>
+        </nav>
+        <nav class="foot-col" aria-label="About">
+          <p class="label">About</p>
+          <ul>
+            <li><a href="/about">About Monitor Mamdani</a></li>
+            <li><a href="/methodology">Methodology and corrections</a></li>
+            <li><a href="/feed.xml">RSS feed</a></li>
+            <li><a href="/sitemap.xml">Sitemap</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
+            <li><a href="#signup">Get email updates</a></li>
+          </ul>
+          <p class="label">Data sources</p>
+          <ul>
+            <li><a href="https://www.nyc.gov/mayors-office/news" rel="noopener">NYC Mayor's Office</a></li>
+            <li><a href="https://data.cityofnewyork.us" rel="noopener">NYC Open Data</a></li>
+            <li><a href="https://kalshi.com" rel="noopener">Kalshi</a></li>
+            <li><a href="https://polymarket.com" rel="noopener">Polymarket</a></li>
+            <li><a href="<%= VIRLO_DEV_URL %>">Virlo API</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap wide foot-bar">
+        <p class="muted small">© <%= Date.current.year %> Monitor Mamdani by the Virlo Team · Mamdani Tracker · Content licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a> with credit.</p>
       </div>
     </footer>
   </body>

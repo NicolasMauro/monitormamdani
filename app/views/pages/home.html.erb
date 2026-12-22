@@ -9,7 +9,8 @@
 %>
 <% content_for :intro do %>
   <p class="kicker">Live NYC Mayor tracking dashboard</p>
-  <h1>Monitor Mamdani: the Mamdani Tracker</h1>
+  <h1>Monitor Mamdani</h1>
+  <p class="subline">Monitoring Zohran Mamdani · the Mamdani tracker for every campaign promise</p>
   <p class="lede"><strong class="q">Is Mayor Mamdani keeping his promises?</strong> We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. Built by the <a href="<%= VIRLO_URL %>">Virlo Team</a>.</p>
 <% end %>
 <section class="hero">
@@ -68,7 +69,7 @@
 </nav>
 
 <section class="panel" id="promises">
-  <h2 class="ph"><a href="/promises">Campaign Platform</a> <span class="muted small">· <%= @pledges.size %> promises tracked</span></h2>
+  <h2 class="ph"><a href="/promises">Campaign Platform</a></h2>
   <table class="tbl">
     <thead><tr><th>Promise</th><th>Status</th><th class="num hide-sm">Updated</th></tr></thead>
     <tbody>
@@ -85,7 +86,7 @@
 
 <div class="grid-2">
   <section class="panel" id="changes">
-    <h2 class="ph">Notable Alerts <span class="muted small">· latest promise changes</span></h2>
+    <h2 class="ph">Notable Alerts</h2>
     <ul class="feed">
       <% @recent_updates.each do |u| %>
         <li>
@@ -101,14 +102,14 @@
   <div class="stack">
     <% if @latest_post %>
       <section class="panel" id="this-week">
-        <h2 class="ph"><a href="/weekly">This week</a></h2>
+        <h3 class="ph"><a href="/weekly">This week on the blog</a></h3>
         <p><a class="big-link" href="/weekly/<%= @latest_post.slug %>"><%= @latest_post.title %></a></p>
         <p class="muted"><%= @latest_post.description %></p>
         <p class="small"><a href="/weekly">All weekly recaps</a> · <a href="/feed.xml">RSS</a></p>
       </section>
     <% end %>
     <section class="panel" id="city-hall">
-      <h2 class="ph"><a href="/city-hall">Latest News from City Hall</a></h2>
+      <h2 class="ph"><a href="/city-hall">Latest News</a></h2>
       <ul class="feed">
         <% @press.each do |r| %>
           <li><span class="muted small"><%= date_short(r.published_on) %></span> <a href="<%= r.url %>" rel="noopener" target="_blank"><%= r.title %></a></li>
@@ -118,9 +119,11 @@
   </div>
 </div>
 
+<h2 class="sec-title">NYC Open Data</h2>
 <div class="grid-2">
   <section class="panel" id="nyc311">
-    <h2 class="ph"><a href="/311">311 Service Requests</a> <span class="muted small">· this week</span></h2>
+    <h2 class="ph"><a href="/311">311 Service Requests</a></h2>
+    <p class="muted small">This week</p>
     <% if (d = @three11&.data) %>
       <p class="stat"><%= number_with_delimiter(d["total"]) %></p>
       <p class="muted small">service requests, <%= date_short(Date.iso8601(d.dig("period", "from"))) %>–<%= date_short(Date.iso8601(d.dig("period", "to"))) %></p>
@@ -180,7 +183,7 @@
     <div class="grid-2 cz-low">
       <% if Array(s&.dig("trends")).any? %>
         <section class="panel">
-          <h3 class="ph">Trending Topics</h3>
+          <h2 class="ph">Trending Topics</h2>
           <ul class="chips">
             <% s["trends"].each do |t| %><li><span class="chip-name"><%= t["name"] %></span> <span class="muted small"><%= t["video_count"] %> videos<%= " · new" if t["status"] == "new" %></span></li><% end %>
           </ul>
@@ -198,5 +201,18 @@
       <% end %>
     </div>
     <p class="cz-more"><a href="/social">All video data, topics and creators →</a> <span class="muted small">· Social data by <a href="<%= VIRLO_URL %>">Virlo</a>, short-form video intelligence.</span></p>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2 class="cz-title">Frequently Asked Questions</h2>
+    <div class="faq-grid">
+      <% @faq.each do |q, a| %>
+        <div class="faq-item">
+          <h3><%= q %></h3>
+          <p><%= a %></p>
+        </div>
+      <% end %>
+    </div>
+    <p class="muted small">Ratings follow our <a href="/methodology">methodology</a>. See something wrong? The methodology page explains how we correct mistakes.</p>
   </section>
 <% end %>

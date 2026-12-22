@@ -8,9 +8,9 @@ class PagesController < ApplicationController
     @social = Snapshot.latest("social")
     @press = PressRelease.where.not(kind: "transcript").recent.limit(6)
     @last_checked = Pledge.maximum(:last_checked_at)
-    meta title: "Mamdani Tracker: Every Promise, Tracked Daily | Monitor Mamdani",
-         description: "Live Mamdani tracker: status of every campaign promise by NYC Mayor Zohran Mamdani, with sources, Kalshi and Polymarket odds, City Hall news and viral videos.",
-         canonical: "/", json_ld: [JsonLd.website, JsonLd.organization, JsonLd.dataset_home(@pledges)]
+    meta title: "Monitor Mamdani | Live NYC Mayor Tracking Dashboard",
+         description: "Real-time monitoring dashboard for NYC Mayor Zohran Mamdani. Track campaign promises, prediction market odds from Polymarket and Kalshi, news coverage, and viral video content.",
+         canonical: "/", json_ld: [JsonLd.website, JsonLd.organization, JsonLd.dataset_home(@pledges), JsonLd.faq(@faq = Faq.items)]
   end
 
   def methodology

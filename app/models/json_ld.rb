@@ -52,6 +52,11 @@ module JsonLd
       "isBasedOn" => "#{SITE_URL}/methodology" }
   end
 
+  def faq(items)
+    { "@context" => "https://schema.org", "@type" => "FAQPage",
+      "mainEntity" => items.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => a } } } }
+  end
+
   def about_page
     { "@context" => "https://schema.org", "@type" => "AboutPage", "name" => "About Monitor Mamdani", "url" => "#{SITE_URL}/about", "publisher" => publisher }
   end

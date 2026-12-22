@@ -3,7 +3,16 @@ class ApplicationController < ActionController::Base
   before_action :cache_publicly
   before_action :noindex_preview_hosts
 
-  helper_method :page_meta, :rail_markets, :ticker_items
+  helper_method :page_meta, :rail_markets, :ticker_items, :footer_data
+
+  # Links for the site-wide footer: every promise page and the latest posts. Cached.
+  def footer_data
+    @footer_data ||= Rails.cache.fetch("footer/v1", expires_in: 10.minutes) do
+      { "promises" => Pledge.ordered.map { |p| { "slug" => p.slug, "title" => p.title } },
+        "posts" => WeeklyPost.published.limit(3).map { |w| { "slug" => w.slug, "title" => w.title } },
+        "updated" => [Pledge.maximum(:last_checked_at), Market.maximum(:last_seen_at)].compact.max }
+    end
+  end
 
   def ticker_items = (@ticker_items ||= Rails.cache.fetch("ticker/v2", expires_in: 10.minutes) { Ticker.items })
 
