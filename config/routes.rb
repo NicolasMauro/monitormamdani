@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # The old site served its logo and favicon here. Keep those URLs working.
+  get "/assets/Mamdani-min.jpg", to: redirect("/logo.jpg", status: 301)
+  get "/favicon.ico", to: redirect("/logo.jpg", status: 301)
   get "up" => "rails/health#show", as: :rails_health_check
 
   # One canonical host: www.monitormamdani.com -> monitormamdani.com (301, path and query kept).

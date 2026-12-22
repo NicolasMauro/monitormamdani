@@ -294,3 +294,11 @@ h1, .card-title, .tbl td { overflow-wrap: anywhere; }
 .foot-bar p { margin: 0; }
 @media (max-width: 1100px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .foot-grid { grid-template-columns: 1fr; } .foot-promises ul { columns: 1; } .foot .wrap { padding: 0 12px; } }
+
+/* Logo: the original Monitor Mamdani mark, as on the old site. */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-logo { display: inline-block; border-radius: 4px; vertical-align: middle; }
+.brand-sm .brand-logo { margin-right: 8px; }
+.intro-head { display: flex; align-items: center; gap: 18px; }
+.hero-logo { width: 88px; height: 88px; border-radius: 8px; flex: none; }
+@media (max-width: 600px) { .hero-logo { width: 60px; height: 60px; } .intro-head { gap: 12px; } }

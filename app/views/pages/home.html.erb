@@ -8,9 +8,14 @@
   total = [@pledges.size, 1].max
 %>
 <% content_for :intro do %>
-  <p class="kicker">Live NYC Mayor tracking dashboard</p>
-  <h1>Monitor Mamdani</h1>
-  <p class="subline">Monitoring Zohran Mamdani · the Mamdani tracker for every campaign promise</p>
+  <div class="intro-head">
+    <img src="/logo.jpg" alt="Monitor Mamdani" class="hero-logo" width="88" height="88">
+    <div>
+      <p class="kicker">Live NYC Mayor tracking dashboard</p>
+      <h1>Monitor Mamdani</h1>
+      <p class="subline">Monitoring Zohran Mamdani · the Mamdani tracker for every campaign promise</p>
+    </div>
+  </div>
   <p class="lede"><strong class="q">Is Mayor Mamdani keeping his promises?</strong> We track <%= @pledges.size %> promises Zohran Mamdani made in his 2025 campaign. Each one has a status, a dated record of what City Hall did, and a link to the source. Built by the <a href="<%= VIRLO_URL %>">Virlo Team</a>.</p>
 <% end %>
 <section class="hero">

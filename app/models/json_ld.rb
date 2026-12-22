@@ -9,12 +9,12 @@ module JsonLd
 
   def organization
     { "@context" => "https://schema.org", "@type" => "Organization", "@id" => "#{VIRLO_URL}/#organization",
-      "name" => "Virlo", "url" => VIRLO_URL, "logo" => "#{SITE_URL}/icon.png",
+      "name" => "Virlo", "url" => VIRLO_URL, "logo" => "#{VIRLO_URL}/logo.png",
       "description" => "Short-form video intelligence for TikTok, YouTube Shorts and Instagram Reels.",
       "sameAs" => [VIRLO_DEV_URL] }
   end
 
-  def publisher = { "@type" => "Organization", "name" => "Virlo", "url" => VIRLO_URL, "logo" => { "@type" => "ImageObject", "url" => "#{SITE_URL}/icon.png" } }
+  def publisher = { "@type" => "Organization", "name" => "Virlo", "url" => VIRLO_URL, "logo" => { "@type" => "ImageObject", "url" => "#{VIRLO_URL}/logo.png" } }
 
   def website
     { "@context" => "https://schema.org", "@type" => "WebSite", "name" => SITE_NAME, "alternateName" => "Mamdani Tracker",

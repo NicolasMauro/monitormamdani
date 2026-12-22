@@ -20,10 +20,9 @@
     <meta name="twitter:description" content="<%= page_meta[:description] %>">
     <meta name="twitter:image" content="<%= SITE_URL %>/og.png">
     <meta name="theme-color" content="#050607">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="apple-touch-icon" href="/logo.jpg">
     <link rel="alternate" type="application/rss+xml" title="Monitor Mamdani Weekly" href="/feed.xml">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/logo.jpg" type="image/jpeg">
     <%= csrf_meta_tags %>
     <%= stylesheet_link_tag :app %>
     <% Array(page_meta[:json_ld]).each do |obj| %>
@@ -35,7 +34,7 @@
     <%= render "shared/ticker" %>
     <header class="top">
       <div class="wrap wide top-row">
-        <a class="brand" href="/"><span class="amber">MONITOR</span>MAMDANI<span class="cursor">_</span></a>
+        <a class="brand" href="/"><img src="/logo.jpg" alt="" class="brand-logo" width="28" height="28"><span><span class="amber">MONITOR</span>MAMDANI<span class="cursor">_</span></span></a>
         <nav class="nav" aria-label="Main">
           <a href="/promises" class="<%= "on" if request.path.start_with?("/promises") %>">Promises</a>
           <a href="/weekly" class="<%= "on" if request.path.start_with?("/weekly") %>">Blog</a>
@@ -70,7 +69,7 @@
     <footer class="foot" aria-label="Site footer">
       <div class="wrap wide foot-grid">
         <div class="foot-about">
-          <p class="brand-sm"><span class="amber">MONITOR</span>MAMDANI</p>
+          <p class="brand-sm"><img src="/logo.jpg" alt="" class="brand-logo" width="24" height="24" loading="lazy"><span class="amber">MONITOR</span>MAMDANI</p>
           <p>The Mamdani tracker: a live, nonpartisan dashboard that follows New York City Mayor Zohran Mamdani's campaign promises, prediction market odds, City Hall news, 311 data and short-form video.</p>
           <p class="muted small">Not affiliated with the Mayor's Office or any campaign.</p>
           <p class="small">Built and run by the <a href="/about">Virlo Team</a> at <a href="<%= VIRLO_URL %>">Virlo</a>, short-form video intelligence. Social data from the <a href="<%= VIRLO_DEV_URL %>">Virlo API</a>. <a href="<%= CASE_STUDY_URL %>">How we built this</a>.</p>
