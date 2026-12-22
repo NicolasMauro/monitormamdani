@@ -10,4 +10,4 @@ Visit: [https://virlo.ai](https://virlo.ai)
 
 ## License
 
-© 2026 Monitor Mamdani. All rights reserved.
+MIT. See [LICENSE](../LICENSE) and the license section of the [main README](../README.md).

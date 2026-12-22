@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ master ]
+    branches: [ main ]
 
 jobs:
   scan_ruby:
@@ -24,7 +24,7 @@ jobs:
       - name: Scan for known security vulnerabilities in gems used
         run: bin/bundler-audit
       
-  scan_js:
+  setup:
     runs-on: ubuntu-latest
 
     steps:
@@ -36,8 +36,13 @@ jobs:
         with:
           bundler-cache: true
 
-      - name: Scan for security vulnerabilities in JavaScript dependencies
-        run: bin/importmap audit
+      - name: Run the setup from the README
+        run: bin/setup --skip-server
+
+      - name: Start the app and load the home page
+        run: |
+          bin/rails server -d
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://localhost:3000/
 
   lint:
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  allow_browser versions: :modern, block: -> {} # never block crawlers or old browsers
+  allow_browser versions: :modern, block: -> { } # never block crawlers or old browsers
   before_action :cache_publicly
   before_action :noindex_preview_hosts
 
@@ -46,6 +46,6 @@ class ApplicationController < ActionController::Base
 
   def cache_publicly
     # Short browser cache so a deploy or a data sync shows within a minute.
-    expires_in 1.minute, public: true if request.get?
+    expires_in 1.minute, public: true if request.get? || request.head?
   end
 end

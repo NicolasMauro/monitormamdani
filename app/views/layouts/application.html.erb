@@ -28,7 +28,9 @@
     <% Array(page_meta[:json_ld]).each do |obj| %>
       <script type="application/ld+json"><%= raw obj.to_json.gsub("</", "<\\/") %></script>
     <% end %>
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="<%= ENV.fetch("UMAMI_WEBSITE_ID", "3c9accf0-a99c-491d-aa47-e7952b559680") %>"></script>
+    <% if ENV["UMAMI_WEBSITE_ID"].present? %>
+      <script defer src="https://cloud.umami.is/script.js" data-website-id="<%= ENV["UMAMI_WEBSITE_ID"] %>"></script>
+    <% end %>
   </head>
   <body>
     <%= render "shared/ticker" %>

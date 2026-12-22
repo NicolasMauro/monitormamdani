@@ -13,6 +13,7 @@ swap_size_mb = 512
   SOLID_QUEUE_IN_PUMA = "1"
   SITE_URL = "https://monitormamdani.com"
   HTTP_PORT = "8080"
+  UMAMI_WEBSITE_ID = "3c9accf0-a99c-491d-aa47-e7952b559680"
 
 [http_service]
   internal_port = 8080
